@@ -1,0 +1,45 @@
+# Python environments, bytecode and tooling
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+/build/
+/dist/
+
+# Rust build outputs
+/target/
+**/target/
+
+# Local environments and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data, caches, predictions, model checkpoints and exports
+/data/
+/cache/
+/.cache/
+/artifacts/
+/checkpoints/
+/runs/
+/reports/private/
+/reports/raw/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.onnx.data
+*.bin
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
