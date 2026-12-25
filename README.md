@@ -44,6 +44,16 @@ python -m unittest discover -s tests -v
 
 The `train` profile executes a small PyTorch matrix multiplication and requires CUDA unless `--allow-cpu` is provided. `--json` provides machine-readable results; `--check-network` optionally probes GitHub, Hugging Face and PyPI. Storage minima are conservative development safeguards (1, 3, 15 and 8 GiB for the respective profiles), not measured requirements of the completed system. The checker exits nonzero when a required check fails.
 
+## Wikipedia data preparation
+
+This component requires only Python's standard library. The source URL, revision and expected SHA-256 are pinned. Start with a two-hundred-pair smoke test:
+
+```shell
+python -m scripts.prepare_wikipedia --download --limit 200
+```
+
+Once the smoke test passes, omit `--limit` to prepare the full pinned file. The pipeline writes the normalized examples and a checksum/count manifest beneath the Git-ignored `data/processed/` directory. See [DATA_CARD.md](DATA_CARD.md) for provenance and limitations. This component does not yet assign the experimental splits.
+
 ## Reproducibility and responsible use
 
 This is a research detector, not a tool for establishing authorship or proving academic misconduct. A model score reflects statistical similarity to training data and can be wrong, particularly on unfamiliar writing styles. Ambiguous predictions will support abstention.
