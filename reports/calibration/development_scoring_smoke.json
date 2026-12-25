@@ -1,0 +1,211 @@
+{
+  "experiments": {
+    "E1": {
+      "device": "cpu",
+      "model_identity": {
+        "condition": "wiki_only",
+        "experiment": "E1",
+        "family": "baseline",
+        "model_sha256": "38088be822470da6e3046d130ccde78054d2c4ac486477507ecb451fe2ca1474",
+        "validation_report_sha256": "51f4cb26f8164997e9b51eb2616b28b665bc4c87f8f61238b405a6ea808408f5"
+      },
+      "note": "Raw development scores only. No calibration fitted, threshold selected or final test opened.",
+      "partitions": {
+        "calibration": {
+          "full_partition_records": 2564,
+          "input_sha256": "00951c6a9e5fb55439e8a00485b4e0b13f7ac98aef3001318e059b555ae3b94e",
+          "labels": {
+            "0": 7,
+            "1": 9
+          },
+          "records": 16,
+          "score_seconds": 0.026265000000421423,
+          "scores_sha256": "9ffdf464c8f265d4c9bcd01e0941d25c2cda7f2832245fc87b925e3b91699570"
+        },
+        "threshold": {
+          "full_partition_records": 5081,
+          "input_sha256": "83ecdbb8099abf85c50b63b18798bcabccf922d28fc7e00a00377804ea77d8d6",
+          "labels": {
+            "0": 4,
+            "1": 12
+          },
+          "records": 16,
+          "score_seconds": 0.03507859999808716,
+          "scores_sha256": "015525de2452a859bd36db2841a3e5a81a01b722d26ba57e7cb02d141acf9228"
+        }
+      },
+      "process_memory": {
+        "peak_working_set_mib": 200.03125,
+        "scope": "whole Python process lifetime, including imports and data loading"
+      },
+      "schema_version": 1,
+      "smoke_records": 16,
+      "validation_replay": {
+        "max_probability_delta": 0.0,
+        "records": 8
+      },
+      "window_manifest_sha256": "6986a3ff0d0f1cbe0bcba23eadcf78850aecbc5472765c8d81e0078d61d803dc"
+    },
+    "E2": {
+      "device": "cpu",
+      "model_identity": {
+        "adapter_config_sha256": "38e27b796f5b27c0316e613301abbeb47210a236a692c145a222e7f7fc4d62fe",
+        "adapter_sha256": "fd9189960975d25a129aad6a86d00074a67981aee19b7afce3653b979c88843e",
+        "checkpoint": {
+          "config_sha256": "69c94b0222d5d1f4b0ad027ca7416cdafb98378cbbb8305d0bf47c9365c60c83",
+          "model_id": "distilbert/distilbert-base-uncased",
+          "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+          "weights_bytes": 267954768,
+          "weights_sha256": "5e3f1108e3cb34ee048634875d8482665b65ac713291a7e32396fb18f6ff0063"
+        },
+        "condition": "wiki_only",
+        "experiment": "E2",
+        "family": "transformer",
+        "validation_report_sha256": "c1d5abc5604d88c5dc8a78f64142c42c1704cb621a5bf25ce983b8482a2b8cc2"
+      },
+      "note": "Raw development scores only. No calibration fitted, threshold selected or final test opened.",
+      "partitions": {
+        "calibration": {
+          "full_partition_records": 2564,
+          "input_sha256": "00951c6a9e5fb55439e8a00485b4e0b13f7ac98aef3001318e059b555ae3b94e",
+          "labels": {
+            "0": 7,
+            "1": 9
+          },
+          "records": 16,
+          "score_seconds": 1.4946100000015576,
+          "scores_sha256": "a10ca6a939bd4512e63671c4926cc5950d1fe4c21d12704d0dfcb24fde542fae"
+        },
+        "threshold": {
+          "full_partition_records": 5081,
+          "input_sha256": "83ecdbb8099abf85c50b63b18798bcabccf922d28fc7e00a00377804ea77d8d6",
+          "labels": {
+            "0": 4,
+            "1": 12
+          },
+          "records": 16,
+          "score_seconds": 1.5979213000027812,
+          "scores_sha256": "ef60ee4bc8dd1623f97cfaa0f8a6bb62b8e3aea37c4b792f5a511a59328088e7"
+        }
+      },
+      "process_memory": {
+        "peak_working_set_mib": 658.44921875,
+        "scope": "whole Python process lifetime, including imports and data loading"
+      },
+      "schema_version": 1,
+      "smoke_records": 16,
+      "validation_replay": {
+        "max_margin_delta": 0.0,
+        "max_probability_delta": 7.214067598848573e-08,
+        "records": 8
+      },
+      "window_manifest_sha256": "6986a3ff0d0f1cbe0bcba23eadcf78850aecbc5472765c8d81e0078d61d803dc"
+    },
+    "E3": {
+      "device": "cpu",
+      "model_identity": {
+        "condition": "mixed",
+        "experiment": "E3",
+        "family": "baseline",
+        "model_sha256": "ec429b25e49cb52a326edd980b5205be03626cc88c0f4503e42cb484ae447985",
+        "validation_report_sha256": "e6d2eaae6085a9cdbffe01fd5927565d93d531bbd42dd5fd6f363831ee53b9d5"
+      },
+      "note": "Raw development scores only. No calibration fitted, threshold selected or final test opened.",
+      "partitions": {
+        "calibration": {
+          "full_partition_records": 2564,
+          "input_sha256": "00951c6a9e5fb55439e8a00485b4e0b13f7ac98aef3001318e059b555ae3b94e",
+          "labels": {
+            "0": 7,
+            "1": 9
+          },
+          "records": 16,
+          "score_seconds": 0.02662129999953322,
+          "scores_sha256": "959ec31a190f9dfb0f41f057c1ded2e9d5e1f1640fb6258d837b1685ccb2f5aa"
+        },
+        "threshold": {
+          "full_partition_records": 5081,
+          "input_sha256": "83ecdbb8099abf85c50b63b18798bcabccf922d28fc7e00a00377804ea77d8d6",
+          "labels": {
+            "0": 4,
+            "1": 12
+          },
+          "records": 16,
+          "score_seconds": 0.0261227000009967,
+          "scores_sha256": "be66f18405fa3d0b8bc99157c5ad01e1e6701285ff3e5a6b9d77cd6dd5c4b679"
+        }
+      },
+      "process_memory": {
+        "peak_working_set_mib": 199.828125,
+        "scope": "whole Python process lifetime, including imports and data loading"
+      },
+      "schema_version": 1,
+      "smoke_records": 16,
+      "validation_replay": {
+        "max_probability_delta": 0.0,
+        "records": 8
+      },
+      "window_manifest_sha256": "6986a3ff0d0f1cbe0bcba23eadcf78850aecbc5472765c8d81e0078d61d803dc"
+    },
+    "E4": {
+      "device": "cpu",
+      "model_identity": {
+        "adapter_config_sha256": "70f4e98eb6b28ca02e906fc50f2be29a9eaeeb0d51e7bbec523ec1343c4e37f8",
+        "adapter_sha256": "60d24ac76fcd64892a91f4f695e6e9a2632e72cc5fd121b4b3d9679ba5e97a38",
+        "checkpoint": {
+          "config_sha256": "69c94b0222d5d1f4b0ad027ca7416cdafb98378cbbb8305d0bf47c9365c60c83",
+          "model_id": "distilbert/distilbert-base-uncased",
+          "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+          "weights_bytes": 267954768,
+          "weights_sha256": "5e3f1108e3cb34ee048634875d8482665b65ac713291a7e32396fb18f6ff0063"
+        },
+        "condition": "mixed",
+        "experiment": "E4",
+        "family": "transformer",
+        "validation_report_sha256": "831b9852bf60e28618a9c2b411f1d6f22b5b5a384608ef5fc3d91171f3b71bf3"
+      },
+      "note": "Raw development scores only. No calibration fitted, threshold selected or final test opened.",
+      "partitions": {
+        "calibration": {
+          "full_partition_records": 2564,
+          "input_sha256": "00951c6a9e5fb55439e8a00485b4e0b13f7ac98aef3001318e059b555ae3b94e",
+          "labels": {
+            "0": 7,
+            "1": 9
+          },
+          "records": 16,
+          "score_seconds": 1.0669446000028984,
+          "scores_sha256": "e7ee320c16201cf6ff4de152efed7e2796a4d4a6b81beb534b59f6da8fcd41eb"
+        },
+        "threshold": {
+          "full_partition_records": 5081,
+          "input_sha256": "83ecdbb8099abf85c50b63b18798bcabccf922d28fc7e00a00377804ea77d8d6",
+          "labels": {
+            "0": 4,
+            "1": 12
+          },
+          "records": 16,
+          "score_seconds": 1.279459700002917,
+          "scores_sha256": "262a5cd6d5a5162f84678b0f2b12cfe16e0eb8ea179082ea5dbb1da42076bfcf"
+        }
+      },
+      "process_memory": {
+        "peak_working_set_mib": 658.66796875,
+        "scope": "whole Python process lifetime, including imports and data loading"
+      },
+      "schema_version": 1,
+      "smoke_records": 16,
+      "validation_replay": {
+        "max_margin_delta": 0.0,
+        "max_probability_delta": 5.455477192217728e-08,
+        "records": 8
+      },
+      "window_manifest_sha256": "6986a3ff0d0f1cbe0bcba23eadcf78850aecbc5472765c8d81e0078d61d803dc"
+    }
+  },
+  "note": "Verified 16 calibration and 16 threshold scores for each frozen model. No calibration metrics or final test results.",
+  "schema_version": 1,
+  "scored_rows": 128,
+  "unit_tests_passed": 4,
+  "validation_replay_records": 32
+}

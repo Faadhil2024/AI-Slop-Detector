@@ -256,6 +256,29 @@ E4 achieves the highest aggregate AUROC and F1, and lowest Brier score and ECE o
 
 The four trained candidates remain fixed for comparative calibration and locked evaluation. Larger training sets, longer contexts and additional architectures are potential follow-up experiments, not changes to this primary protocol.
 
+## Frozen-model development scoring
+
+Before fitting a calibrator or selecting a threshold, score both dedicated development partitions with each saved model. This uses the existing environments and checkpoints; no training or network access is required.
+
+```powershell
+# Readiness check: 16 windows per development partition, per model.
+foreach ($experiment in @('E1', 'E3', 'E2', 'E4')) {
+    .\.venv-transformer\Scripts\python.exe -m scripts.score_development --experiment $experiment --smoke-records 16
+    if ($LASTEXITCODE -ne 0) { break }
+}
+# Full scoring, once the readiness check passes.
+foreach ($experiment in @('E1', 'E3', 'E2', 'E4')) {
+    .\.venv-transformer\Scripts\python.exe -m scripts.score_development --experiment $experiment
+    if ($LASTEXITCODE -ne 0) { break }
+}
+```
+
+The scorer verifies the recorded training report, artifact hashes, shared-window manifest and cohort checksums, and replays an ordered validation batch against saved predictions before generating new scores. The baseline margin is the logistic regression decision function; the transformer margin is the generated-class logit minus the human-class logit. Applying the sigmoid to either margin gives the original generated-class probability. Retaining the unbounded margin avoids discarding information in probabilities rounded close to 0 or 1.
+
+Full runs use all 2,564 calibration windows and 5,081 threshold-selection windows, in their original order. Only these partitions and the validation replay are allowed; the test file cannot be opened by this scorer. Each run writes checksummed score files and a report under `artifacts/development_scores/{smoke,full}/E*`. Prediction rows remain local and ignored. Existing output directories are not overwritten; use `--output-dir` for a separate repeat. Smoke scores are readiness checks, not calibration data or model-quality results.
+
+The [verified scoring smoke report](reports/calibration/development_scoring_smoke.json) records 128 development scores across the four real saved models and 32 validation replay predictions. Both baselines reproduced their saved probabilities exactly; both adapters reproduced their original logit margins exactly, with probability differences below 1e-7 due to floating-point sigmoid/softmax calculations. All four targeted tests passed, including rejection of test-partition access, manifest changes and held-out development examples. Full scoring is the next step; no calibrators have been fitted yet.
+
 ## Reproducibility and responsible use
 
 This is a research detector, not a tool for establishing authorship or proving academic misconduct. A model score reflects statistical similarity to training data and can be wrong, particularly on unfamiliar writing styles. Ambiguous predictions will support abstention.
