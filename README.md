@@ -84,6 +84,16 @@ Threshold selection requires at least 1,000 independent human leakage groups. Th
 
 The [verified split report](reports/data/split_validation.json) records **31,253 included samples** after removing 2,160 held-out generator variants from development groups and 17 exact duplicate samples. The locked test contains 10,987 samples; the threshold-selection partition contains 1,299 independent human leakage groups. All three crossing checks are zero. Repeating the split produced an identical manifest, including all output checksums.
 
+## Matched training conditions
+
+```shell
+python -m scripts.select_training
+```
+
+The [cohort configuration](configs/training_cohorts.json) selects two 4,000-sample, class-balanced candidate training sets from the verified training partition alone. Wikipedia-only uses 2,000 complete human/generated pairs. Mixed reuses 1,500 of those pairs and replaces the other 500 with one human/example-generation pair per RAID source group. RAID pairs are allocated across abstracts, reviews and Wikipedia, with GPT, Mistral and MPT generation counts balanced within each domain. This controls sample count and class balance while changing training diversity jointly across sources, domains and generators; it is not an isolated causal estimate of each factor. Multiple pairs from the same Wikipedia article may be selected, but remain within the same locked partition.
+
+Only sample-ID pair indexes and a manifest are written under `data/cohorts/`. The [verified candidate cohort report](reports/data/training_cohorts_validation.json) records the counts and pair-index checksums; repeated selection produced the same manifest. These are full-text candidates, not yet model-ready: both architectures will use the same clipped text windows, and any newly identical windows must be audited before freezing the final cohorts. Evaluation samples are not read by the selection component.
+
 ## Reproducibility and responsible use
 
 This is a research detector, not a tool for establishing authorship or proving academic misconduct. A model score reflects statistical similarity to training data and can be wrong, particularly on unfamiliar writing styles. Ambiguous predictions will support abstention.

@@ -1,0 +1,10 @@
+{
+  "seed": 42,
+  "pairs_per_condition": 2000,
+  "raid_pairs_by_domain": {
+    "abstracts": 167,
+    "reviews": 167,
+    "wikipedia": 166
+  },
+  "raid_generator_families": ["gpt", "mistral", "mpt"]
+}

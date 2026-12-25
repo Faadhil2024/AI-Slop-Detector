@@ -1,0 +1,93 @@
+{
+  "cohorts": {
+    "mixed": {
+      "domains": {
+        "abstracts": 334,
+        "reviews": 334,
+        "wikipedia": 3332
+      },
+      "generator_families": {
+        "gpt": 1665,
+        "human": 2000,
+        "mistral": 168,
+        "mpt": 167
+      },
+      "labels": {
+        "0": 2000,
+        "1": 2000
+      },
+      "leakage_groups": 1754,
+      "pair_index_sha256": "d2d210de13340ae7c02d2d25d27f168ae8edd195ad6f0da7643d82a5cbd6b032",
+      "pairs": 2000,
+      "raid_generated_by_domain_family": {
+        "abstracts": {
+          "gpt": 55,
+          "mistral": 56,
+          "mpt": 56
+        },
+        "reviews": {
+          "gpt": 55,
+          "mistral": 56,
+          "mpt": 56
+        },
+        "wikipedia": {
+          "gpt": 55,
+          "mistral": 56,
+          "mpt": 55
+        }
+      },
+      "records": 4000,
+      "source_datasets": {
+        "gouwsxander/wikipedia-human-ai": 3000,
+        "liamdugan/raid": 1000
+      }
+    },
+    "wiki_only": {
+      "domains": {
+        "wikipedia": 4000
+      },
+      "generator_families": {
+        "gpt": 2000,
+        "human": 2000
+      },
+      "labels": {
+        "0": 2000,
+        "1": 2000
+      },
+      "leakage_groups": 1549,
+      "pair_index_sha256": "c078eff85f6681b194222697c7f36ec6f5e08f2845383bd9a9f42d98d6f2c9fc",
+      "pairs": 2000,
+      "raid_generated_by_domain_family": {},
+      "records": 4000,
+      "source_datasets": {
+        "gouwsxander/wikipedia-human-ai": 4000
+      }
+    }
+  },
+  "config": {
+    "pairs_per_condition": 2000,
+    "raid_generator_families": [
+      "gpt",
+      "mistral",
+      "mpt"
+    ],
+    "raid_pairs_by_domain": {
+      "abstracts": 167,
+      "reviews": 167,
+      "wikipedia": 166
+    },
+    "seed": 42
+  },
+  "input_train_sha256": "bdb808537eaaa74009d9da55aeb41e3ef4e02a8289475733aca43a60575d61c2",
+  "note": "Full-text candidate cohorts; shared model input-window and collision audit still required before training.",
+  "schema_version": 1,
+  "selection": {
+    "eligible_raid_groups_by_domain": {
+      "abstracts": 180,
+      "reviews": 180,
+      "wikipedia": 180
+    },
+    "eligible_wikipedia_pairs": 3966,
+    "shared_wikipedia_pairs": 1500
+  }
+}
