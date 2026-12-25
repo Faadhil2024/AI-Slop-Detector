@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. No trained detector, benchmark scores or production-ready claims are available yet.
+**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. Two classical baselines trained, with validation-only results. Transformer, calibration and locked final evaluation are pending; there are no production-ready claims.
 
 ## Research question
 
@@ -112,6 +112,41 @@ The [window configuration](configs/input_window.json) pins the Apache-2.0 Distil
 Truncation can make previously distinct documents identical. The window audit detects collisions under both canonical text fingerprints and exact token sequences. It protects test, threshold, calibration and validation in that order, excluding colliding lower-priority rows without using their labels. It does not move documents between partitions or train on test data. Same-partition duplicates remain and are counted; a shared token sequence can legitimately have different labels. The original full-text split files are unchanged. Training must use the audited windows and reselected, matched cohorts, not the preliminary full-text indexes.
 
 The [window audit report](reports/data/window_validation.json) verifies 31,252 usable windows, zero cross-partition collisions under either representation and 10,987 unchanged test memberships. One training row yielded no content tokens and was excluded. The [final training cohort report](reports/data/windowed_training_cohorts_validation.json) confirms 4,000 balanced examples per condition, with 1,000 RAID examples in mixed training. Both manifests reproduced identically. The first-128-token limit truncates 15,737 usable examples (7,715 of 10,987 test examples), so results will describe short-prefix detection rather than unrestricted full-document classification.
+
+## Classical baseline training
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.train_baseline --condition mixed --smoke-pairs 32
+.\.venv\Scripts\python.exe -m scripts.train_baseline --condition wiki_only
+.\.venv\Scripts\python.exe -m scripts.train_baseline --condition mixed
+```
+
+The [baseline configuration](configs/baseline.json) is fixed across E1 (Wikipedia-only) and E3 (mixed). It combines case-normalized word unigrams/bigrams and case-sensitive character 3–5-grams using sublinear TF-IDF, with sparse float32 features and a total vocabulary cap of 55,000. An L2-regularized logistic regression uses a single CPU thread, with no class weights because the selected training sets are balanced. Both vocabularies and IDF weights are fitted solely on each training cohort. The trainer checks the window and cohort checksums and verifies that no related groups or representations cross into validation.
+
+The smoke command uses a small seeded, balanced subset and saves separate outputs; it is only a readiness check. Each full run scores the same complete validation partition at a fixed probability threshold of 0.5. The raw probabilities are not calibrated yet; the reported Brier score and equal-width-bin ECE describe their initial behavior. No calibration, threshold-selection or test files are opened. Inference at 1% FPR and abstention will be measured separately after calibration and threshold selection.
+
+Saved scikit-learn pipelines, validation scores and detailed local reports are written under `artifacts/baseline/` (ignored by Git). The trainer checks that saving and reloading the model reproduces its scores to numerical tolerance. Only load joblib files that you created or otherwise trust; they are executable serialization formats. Timing and process peak working set are preliminary CPU measurements, not yet the controlled Python/Rust inference benchmark.
+
+### Measured validation results
+
+Both models fit 4,000 examples and scored the identical 2,526-example validation split. These are uncalibrated scores at the default 0.5 decision threshold (not the locked final test).
+
+| Metric | E1: Wikipedia-only | E3: mixed |
+| --- | ---: | ---: |
+| Accuracy | 78.38% | 80.13% |
+| Precision (generated) | 86.22% | 85.16% |
+| Recall (generated) | 72.53% | 77.61% |
+| F1 | 0.7879 | 0.8121 |
+| AUROC | 0.8531 | 0.8792 |
+| Human false-positive rate | 14.36% | 16.76% |
+| Brier score | 0.1630 | 0.1531 |
+| ECE (10 equal-width bins) | 0.1000 | 0.1067 |
+| CPU fit time (single run) | 7.98 s | 8.35 s |
+| Process peak working set | 371.4 MiB | 393.8 MiB |
+
+Mixed training improved validation AUROC for abstracts (0.5358 to 0.7081) and reviews (0.6775 to 0.8278), while Wikipedia AUROC was nearly unchanged (0.9088 to 0.9070). These observations suggest that training diversity can help on some domains, but the unseen-domain and unseen-generator test is still required. The default threshold also produces many false positives, and the mixed model's false-positive rate and ECE are higher. Neither result supports reliable authorship judgments.
+
+The aggregate [E1 report](reports/baseline/E1_validation.json) and [E3 report](reports/baseline/E3_validation.json) contain per-domain metrics, per-generator recall, probability reliability bins, lineage and artifact checksums. Independent retraining produced identical model files and validation prediction hashes on this laptop, as recorded in the [reproducibility report](reports/baseline/reproducibility.json). To repeat without overwriting the primary artifacts, append `--output-dir artifacts/baseline/repeat` to each full training command and compare the `model_sha256` and `validation_predictions_sha256` fields. Timing is not expected to reproduce exactly.
 
 ## Reproducibility and responsible use
 

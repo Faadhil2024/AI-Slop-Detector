@@ -1,0 +1,23 @@
+{
+  "seed": 42,
+  "word_tfidf": {
+    "ngram_range": [1, 2],
+    "max_features": 25000,
+    "min_df": 2,
+    "lowercase": true
+  },
+  "char_tfidf": {
+    "ngram_range": [3, 5],
+    "max_features": 30000,
+    "min_df": 2,
+    "lowercase": false
+  },
+  "logistic_regression": {
+    "C": 1.0,
+    "solver": "liblinear",
+    "max_iter": 1000
+  },
+  "validation_threshold": 0.5,
+  "calibration_bins": 10,
+  "threads": 1
+}

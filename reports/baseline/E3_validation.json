@@ -1,0 +1,490 @@
+{
+  "condition": "mixed",
+  "config": {
+    "calibration_bins": 10,
+    "char_tfidf": {
+      "lowercase": false,
+      "max_features": 30000,
+      "min_df": 2,
+      "ngram_range": [
+        3,
+        5
+      ]
+    },
+    "logistic_regression": {
+      "C": 1.0,
+      "max_iter": 1000,
+      "solver": "liblinear"
+    },
+    "seed": 42,
+    "threads": 1,
+    "validation_threshold": 0.5,
+    "word_tfidf": {
+      "lowercase": true,
+      "max_features": 25000,
+      "min_df": 2,
+      "ngram_range": [
+        1,
+        2
+      ]
+    }
+  },
+  "device": "cpu",
+  "environment": {
+    "joblib": "1.6.0",
+    "numpy": "2.2.6",
+    "platform": "Windows",
+    "python": "3.12.9",
+    "scikit-learn": "1.7.2",
+    "scipy": "1.16.3",
+    "threadpoolctl": "3.8.0"
+  },
+  "evaluation_partition": "validation",
+  "experiment": "E3",
+  "feature_counts": {
+    "char": 30000,
+    "word": 25000
+  },
+  "gpu_peak_memory_mib": null,
+  "lineage": {
+    "cohort_manifest_sha256": "73d77647ca34a3e30746927d5db196499d152ced7908eb71e691ab1993ca6d67",
+    "input_representation": "shared_wordpiece_prefix_v1",
+    "pair_index_sha256": "49d695f91ffb9da821c352ae9a0d2a33b83c5f49692fd3c7c304f6bfe60879f4",
+    "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+    "window_config": {
+      "cls_id": 101,
+      "max_length": 128,
+      "model_id": "distilbert/distilbert-base-uncased",
+      "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+      "sep_id": 102,
+      "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+      "vocab_size": 30522
+    },
+    "window_train_sha256": "522ba77a0de097b74efb0a7bcab7bf27f540c84e7b09279c459486e92d02a5af",
+    "window_validation_sha256": "c7b7d4c83b475b9c3f9b9b9488b398fc776e71f7f697046f58d3b5ec2446941a"
+  },
+  "model": "tfidf_logistic_regression",
+  "model_sha256": "ec429b25e49cb52a326edd980b5205be03626cc88c0f4503e42cb484ae447985",
+  "model_size_bytes": 950919,
+  "note": "Uncalibrated validation metrics at a fixed 0.5 threshold. No threshold selection, final test or GPU benchmark was run.",
+  "process_memory": {
+    "peak_working_set_mib": 393.84375,
+    "scope": "whole Python process lifetime, including imports and data loading"
+  },
+  "reload_max_probability_delta": 0.0,
+  "schema_version": 1,
+  "smoke_pairs": null,
+  "solver_iterations": 5,
+  "timing": {
+    "fit_seconds": 8.35367690000021,
+    "validation_batch_seconds": 3.1327397000004567
+  },
+  "training_labels": {
+    "0": 2000,
+    "1": 2000
+  },
+  "training_records": 4000,
+  "validation_breakdown": {
+    "domains": {
+      "abstracts": {
+        "accuracy": 0.6222222222222222,
+        "auroc": 0.7081481481481482,
+        "brier_score": 0.2241400243429712,
+        "confusion_matrix": {
+          "fn": 56,
+          "fp": 12,
+          "tn": 33,
+          "tp": 79
+        },
+        "ece": 0.22395991671268606,
+        "f1": 0.6991150442477877,
+        "false_positive_rate": 0.26666666666666666,
+        "precision": 0.8681318681318682,
+        "recall": 0.5851851851851851,
+        "records": 180,
+        "reliability_bins": [
+          {
+            "count": 0,
+            "lower": 0.0,
+            "mean_probability": null,
+            "positive_fraction": null,
+            "upper": 0.1
+          },
+          {
+            "count": 7,
+            "lower": 0.1,
+            "mean_probability": 0.16034904732925628,
+            "positive_fraction": 0.5714285714285714,
+            "upper": 0.2
+          },
+          {
+            "count": 22,
+            "lower": 0.2,
+            "mean_probability": 0.25438457363271716,
+            "positive_fraction": 0.5909090909090909,
+            "upper": 0.3
+          },
+          {
+            "count": 31,
+            "lower": 0.3,
+            "mean_probability": 0.3449884103379533,
+            "positive_fraction": 0.6129032258064516,
+            "upper": 0.4
+          },
+          {
+            "count": 29,
+            "lower": 0.4,
+            "mean_probability": 0.44000986604449455,
+            "positive_fraction": 0.6896551724137931,
+            "upper": 0.5
+          },
+          {
+            "count": 24,
+            "lower": 0.5,
+            "mean_probability": 0.5478278034153846,
+            "positive_fraction": 0.6666666666666666,
+            "upper": 0.6
+          },
+          {
+            "count": 21,
+            "lower": 0.6,
+            "mean_probability": 0.657041490142476,
+            "positive_fraction": 0.9047619047619048,
+            "upper": 0.7
+          },
+          {
+            "count": 21,
+            "lower": 0.7,
+            "mean_probability": 0.7532386040538122,
+            "positive_fraction": 0.9047619047619048,
+            "upper": 0.8
+          },
+          {
+            "count": 18,
+            "lower": 0.8,
+            "mean_probability": 0.8484666801713779,
+            "positive_fraction": 1.0,
+            "upper": 0.9
+          },
+          {
+            "count": 7,
+            "lower": 0.9,
+            "mean_probability": 0.9253192430784232,
+            "positive_fraction": 1.0,
+            "upper": 1.0
+          }
+        ],
+        "threshold": 0.5
+      },
+      "reviews": {
+        "accuracy": 0.6777777777777778,
+        "auroc": 0.8278189300411523,
+        "brier_score": 0.20123577129583825,
+        "confusion_matrix": {
+          "fn": 54,
+          "fp": 4,
+          "tn": 41,
+          "tp": 81
+        },
+        "ece": 0.23358158783782199,
+        "f1": 0.7363636363636363,
+        "false_positive_rate": 0.08888888888888889,
+        "precision": 0.9529411764705882,
+        "recall": 0.6,
+        "records": 180,
+        "reliability_bins": [
+          {
+            "count": 11,
+            "lower": 0.0,
+            "mean_probability": 0.08213808438507098,
+            "positive_fraction": 0.2727272727272727,
+            "upper": 0.1
+          },
+          {
+            "count": 23,
+            "lower": 0.1,
+            "mean_probability": 0.15707983634772346,
+            "positive_fraction": 0.5652173913043478,
+            "upper": 0.2
+          },
+          {
+            "count": 23,
+            "lower": 0.2,
+            "mean_probability": 0.24824229090560074,
+            "positive_fraction": 0.4782608695652174,
+            "upper": 0.3
+          },
+          {
+            "count": 14,
+            "lower": 0.3,
+            "mean_probability": 0.34932261586321905,
+            "positive_fraction": 0.7857142857142857,
+            "upper": 0.4
+          },
+          {
+            "count": 24,
+            "lower": 0.4,
+            "mean_probability": 0.4500058990994733,
+            "positive_fraction": 0.6666666666666666,
+            "upper": 0.5
+          },
+          {
+            "count": 12,
+            "lower": 0.5,
+            "mean_probability": 0.5528345722177186,
+            "positive_fraction": 0.8333333333333334,
+            "upper": 0.6
+          },
+          {
+            "count": 9,
+            "lower": 0.6,
+            "mean_probability": 0.6600970227594912,
+            "positive_fraction": 0.7777777777777778,
+            "upper": 0.7
+          },
+          {
+            "count": 14,
+            "lower": 0.7,
+            "mean_probability": 0.7580904774941646,
+            "positive_fraction": 1.0,
+            "upper": 0.8
+          },
+          {
+            "count": 35,
+            "lower": 0.8,
+            "mean_probability": 0.8544691462658327,
+            "positive_fraction": 1.0,
+            "upper": 0.9
+          },
+          {
+            "count": 15,
+            "lower": 0.9,
+            "mean_probability": 0.9296102171991254,
+            "positive_fraction": 1.0,
+            "upper": 1.0
+          }
+        ],
+        "threshold": 0.5
+      },
+      "wikipedia": {
+        "accuracy": 0.8264081255771006,
+        "auroc": 0.9069584511950148,
+        "brier_score": 0.14314566447219276,
+        "confusion_matrix": {
+          "fn": 203,
+          "fp": 173,
+          "tn": 865,
+          "tp": 925
+        },
+        "ece": 0.13524896802951505,
+        "f1": 0.8310871518418688,
+        "false_positive_rate": 0.16666666666666666,
+        "precision": 0.8424408014571949,
+        "recall": 0.8200354609929078,
+        "records": 2166,
+        "reliability_bins": [
+          {
+            "count": 14,
+            "lower": 0.0,
+            "mean_probability": 0.0786463016220209,
+            "positive_fraction": 0.0,
+            "upper": 0.1
+          },
+          {
+            "count": 143,
+            "lower": 0.1,
+            "mean_probability": 0.1628124954487454,
+            "positive_fraction": 0.055944055944055944,
+            "upper": 0.2
+          },
+          {
+            "count": 304,
+            "lower": 0.2,
+            "mean_probability": 0.25376107284717403,
+            "positive_fraction": 0.08552631578947369,
+            "upper": 0.3
+          },
+          {
+            "count": 310,
+            "lower": 0.3,
+            "mean_probability": 0.35075187553231374,
+            "positive_fraction": 0.2,
+            "upper": 0.4
+          },
+          {
+            "count": 297,
+            "lower": 0.4,
+            "mean_probability": 0.4505768136093931,
+            "positive_fraction": 0.3602693602693603,
+            "upper": 0.5
+          },
+          {
+            "count": 291,
+            "lower": 0.5,
+            "mean_probability": 0.5481471753624972,
+            "positive_fraction": 0.6219931271477663,
+            "upper": 0.6
+          },
+          {
+            "count": 248,
+            "lower": 0.6,
+            "mean_probability": 0.650062471939826,
+            "positive_fraction": 0.7903225806451613,
+            "upper": 0.7
+          },
+          {
+            "count": 271,
+            "lower": 0.7,
+            "mean_probability": 0.7499335446373501,
+            "positive_fraction": 0.9630996309963099,
+            "upper": 0.8
+          },
+          {
+            "count": 224,
+            "lower": 0.8,
+            "mean_probability": 0.8477489010949638,
+            "positive_fraction": 1.0,
+            "upper": 0.9
+          },
+          {
+            "count": 64,
+            "lower": 0.9,
+            "mean_probability": 0.9262135313896853,
+            "positive_fraction": 0.984375,
+            "upper": 1.0
+          }
+        ],
+        "threshold": 0.5
+      }
+    },
+    "generators": {
+      "chatgpt": {
+        "generated_records": 32,
+        "recall": 0.90625
+      },
+      "gpt-5-nano": {
+        "generated_records": 993,
+        "recall": 0.8580060422960725
+      },
+      "gpt2": {
+        "generated_records": 32,
+        "recall": 0.1875
+      },
+      "gpt3": {
+        "generated_records": 37,
+        "recall": 0.4864864864864865
+      },
+      "gpt4": {
+        "generated_records": 34,
+        "recall": 1.0
+      },
+      "mistral": {
+        "generated_records": 57,
+        "recall": 0.24561403508771928
+      },
+      "mistral-chat": {
+        "generated_records": 78,
+        "recall": 0.7948717948717948
+      },
+      "mpt": {
+        "generated_records": 70,
+        "recall": 0.18571428571428572
+      },
+      "mpt-chat": {
+        "generated_records": 65,
+        "recall": 0.8769230769230769
+      }
+    }
+  },
+  "validation_metrics": {
+    "accuracy": 0.8012668250197942,
+    "auroc": 0.8792132123905476,
+    "brier_score": 0.15305667160006145,
+    "confusion_matrix": {
+      "fn": 313,
+      "fp": 189,
+      "tn": 939,
+      "tp": 1085
+    },
+    "ece": 0.10668188240466558,
+    "f1": 0.812125748502994,
+    "false_positive_rate": 0.1675531914893617,
+    "precision": 0.8516483516483516,
+    "recall": 0.7761087267525035,
+    "records": 2526,
+    "reliability_bins": [
+      {
+        "count": 25,
+        "lower": 0.0,
+        "mean_probability": 0.08018268603776293,
+        "positive_fraction": 0.12,
+        "upper": 0.1
+      },
+      {
+        "count": 173,
+        "lower": 0.1,
+        "mean_probability": 0.16195067292758974,
+        "positive_fraction": 0.14450867052023122,
+        "upper": 0.2
+      },
+      {
+        "count": 349,
+        "lower": 0.2,
+        "mean_probability": 0.2534366746598553,
+        "positive_fraction": 0.14326647564469913,
+        "upper": 0.3
+      },
+      {
+        "count": 355,
+        "lower": 0.3,
+        "mean_probability": 0.3501922218523348,
+        "positive_fraction": 0.2591549295774648,
+        "upper": 0.4
+      },
+      {
+        "count": 350,
+        "lower": 0.4,
+        "mean_probability": 0.44966211810190687,
+        "positive_fraction": 0.4085714285714286,
+        "upper": 0.5
+      },
+      {
+        "count": 327,
+        "lower": 0.5,
+        "mean_probability": 0.5482957497830842,
+        "positive_fraction": 0.6330275229357798,
+        "upper": 0.6
+      },
+      {
+        "count": 278,
+        "lower": 0.6,
+        "mean_probability": 0.6509145235212385,
+        "positive_fraction": 0.7985611510791367,
+        "upper": 0.7
+      },
+      {
+        "count": 306,
+        "lower": 0.7,
+        "mean_probability": 0.7505335554469614,
+        "positive_fraction": 0.9607843137254902,
+        "upper": 0.8
+      },
+      {
+        "count": 277,
+        "lower": 0.8,
+        "mean_probability": 0.8486446722298224,
+        "positive_fraction": 1.0,
+        "upper": 0.9
+      },
+      {
+        "count": 86,
+        "lower": 0.9,
+        "mean_probability": 0.9267331856799498,
+        "positive_fraction": 0.9883720930232558,
+        "upper": 1.0
+      }
+    ],
+    "threshold": 0.5
+  },
+  "validation_predictions_sha256": "48591534f29dc892f01510e04872094ad92757bdcd37e86f19c220af3aa90429"
+}

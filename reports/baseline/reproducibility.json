@@ -1,0 +1,39 @@
+{
+  "artifact_checksums_verified": true,
+  "balanced_size_matched_training": true,
+  "experiments": {
+    "E1": {
+      "condition": "wiki_only",
+      "model_sha256": "38088be822470da6e3046d130ccde78054d2c4ac486477507ecb451fe2ca1474",
+      "primary_reload_max_delta": 0.0,
+      "repeat_checks": {
+        "feature_counts": true,
+        "lineage": true,
+        "model_sha256": true,
+        "validation_metrics": true,
+        "validation_predictions_sha256": true
+      },
+      "repeat_reload_max_delta": 0.0,
+      "validation_predictions_sha256": "92cdba25935c8523022de3b5bb4a751c47a1ede8239e367e6035634d46fd868d"
+    },
+    "E3": {
+      "condition": "mixed",
+      "model_sha256": "ec429b25e49cb52a326edd980b5205be03626cc88c0f4503e42cb484ae447985",
+      "primary_reload_max_delta": 0.0,
+      "repeat_checks": {
+        "feature_counts": true,
+        "lineage": true,
+        "model_sha256": true,
+        "validation_metrics": true,
+        "validation_predictions_sha256": true
+      },
+      "repeat_reload_max_delta": 0.0,
+      "validation_predictions_sha256": "48591534f29dc892f01510e04872094ad92757bdcd37e86f19c220af3aa90429"
+    }
+  },
+  "identical_baseline_hyperparameters": true,
+  "identical_validation_sample_ids_and_labels": true,
+  "note": "Primary and independent repeat runs were executed on the same laptop. Timings are not expected to match. Final test was not scored.",
+  "schema_version": 1,
+  "validation_rows": 2526
+}
