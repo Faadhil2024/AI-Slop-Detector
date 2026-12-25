@@ -1,0 +1,7 @@
+# PyTorch is provisioned separately so the CPU/CUDA wheel is chosen explicitly.
+-r requirements-baseline.txt
+transformers==4.56.2
+peft==0.17.1
+accelerate==1.10.1
+huggingface-hub==0.36.0
+safetensors==0.6.2

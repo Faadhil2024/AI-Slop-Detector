@@ -38,6 +38,9 @@ class EnvironmentTests(unittest.TestCase):
         self.assertTrue(profile.check_gpu)
         self.assertIn("torch", profile.packages)
         self.assertIn("peft", profile.packages)
+        self.assertIn("safetensors", profile.packages)
+        self.assertEqual(profile.min_free_gib, 5)
+        self.assertNotIn("datasets", profile.packages)
 
     def test_json_output_and_failure_exit_code(self):
         with patch("scripts.check_environment.inspect_environment", return_value=[Check("disk", False, "low")]):

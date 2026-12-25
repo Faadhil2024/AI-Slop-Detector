@@ -1,0 +1,26 @@
+{
+  "adapter_reload_max_logit_delta": 0.0,
+  "adapter_size_bytes": 14200,
+  "device": "cpu",
+  "environment": {
+    "accelerate": "1.10.1",
+    "peft": "0.17.1",
+    "safetensors": "0.6.2",
+    "torch": "2.6.0+cpu",
+    "transformers": "4.56.2"
+  },
+  "examples_in_step": 32,
+  "frozen_parameters_unchanged": true,
+  "model": "tiny random-initialized DistilBERT architecture (not pretrained)",
+  "note": "Architecture and serialization smoke test only. No pretrained weights, detector metrics or final test used.",
+  "optimizer_steps": 1,
+  "parameters": {
+    "classification_head_parameters": 1122,
+    "frozen_parameters": 999074,
+    "lora_parameters": 2048,
+    "total_parameters": 1002244,
+    "trainable_parameter_fraction": 0.003162902446909136,
+    "trainable_parameters": 3170
+  },
+  "trainable_tensors_updated": 12
+}

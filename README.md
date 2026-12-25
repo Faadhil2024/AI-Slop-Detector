@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. Two classical baselines trained with validation-only results. Transformer batching and a CUDA FP16 smoke test passed; pretrained fine-tuning, calibration and locked final evaluation are pending. There are no production-ready claims.
+**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. Two classical baselines trained with validation-only results. Transformer batching, a CUDA FP16 probe and a tiny LoRA architecture smoke test passed; pretrained fine-tuning, calibration and locked final evaluation are pending. There are no production-ready claims.
 
 ## Research question
 
@@ -41,7 +41,7 @@ python scripts/check_environment.py --profile train
 python scripts/check_environment.py --profile rust
 ```
 
-The `train` profile executes a small PyTorch matrix multiplication and requires CUDA unless `--allow-cpu` is provided. `--json` provides machine-readable results; `--check-network` optionally probes GitHub, Hugging Face and PyPI. Storage minima are conservative development safeguards (1, 3, 15 and 8 GiB for the respective profiles), not measured requirements of the completed system. The checker exits nonzero when a required check fails. Run the full test suite from the baseline environment below, which includes the tokenizer dependency.
+The `train` profile executes a small PyTorch matrix multiplication and requires CUDA unless `--allow-cpu` is provided. `--json` provides machine-readable results; `--check-network` optionally probes GitHub, Hugging Face and PyPI. Storage minima (1, 3, 5 and 8 GiB for the respective profiles) are development safeguards, not measured requirements of the completed system. The 5 GiB training gate assumes PyTorch is already provisioned; use a separate capacity check before a fresh multi-gigabyte CUDA wheel installation. The checker exits nonzero when a required check fails. Run the full test suite from the transformer environment below to include the LoRA integration tests.
 
 ## Wikipedia data preparation
 
@@ -171,7 +171,25 @@ The audit reads the same verified train/validation windows as the baseline, chec
 | Bucketed allocated token slots | 378,848 | 412,896 |
 | Reduction in allocated token slots | 22.72% | 18.06% |
 
-The [batch audit](reports/transformer/batch_audit.json) verifies exact CPU/GPU batch agreement and finite, nonzero FP16 gradients on an RTX 2050 with PyTorch 2.6.0+cu124. These are data-batching and synthetic CUDA probe results, not DistilBERT training or inference performance. Full fine-tuning remains gated by available storage and installation of the required model libraries in an isolated environment.
+The [batch audit](reports/transformer/batch_audit.json) verifies exact CPU/GPU batch agreement and finite, nonzero FP16 gradients on an RTX 2050 with PyTorch 2.6.0+cu124. These are data-batching and synthetic CUDA probe results, not DistilBERT training or inference performance. Full fine-tuning remains gated by available storage and a working CUDA-enabled training environment.
+
+## LoRA architecture smoke test
+
+Use a separate environment so transformer dependency versions do not change the baseline environment. On Windows with an existing compatible CPU or CUDA PyTorch installation, system-site packages can be reused:
+
+```powershell
+python -m venv --system-site-packages .venv-transformer
+.\.venv-transformer\Scripts\python.exe -m pip install --no-cache-dir --only-binary=:all: -r requirements-transformer.txt
+.\.venv-transformer\Scripts\python.exe -m scripts.check_environment --profile train --allow-cpu
+.\.venv-transformer\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv-transformer\Scripts\python.exe -m scripts.check_lora --device cpu
+```
+
+The requirements pin the Transformers, PEFT, Accelerate and safetensors stack separately from PyTorch. Before a fresh CUDA PyTorch installation, check both the compressed wheel size and available space for extraction; use the official PyTorch wheel index and avoid caching an extra copy. A GPU training run must pass the `train` profile without `--allow-cpu` unless explicitly configured for CPU fallback.
+
+The [LoRA configuration](configs/lora.json) applies rank-8 adapters to the DistilBERT query/value projections, with scaling alpha 16 and dropout 0.05. The pretrained encoder will be frozen while both classification head layers (`pre_classifier` and `classifier`) remain trainable and are included in adapter saves. The smoke component initializes a deliberately tiny random DistilBERT, takes exactly one optimizer step using audited training inputs, verifies that frozen parameters did not change, saves only a safetensors adapter and reloads it into the identical seeded base. No real pretrained checkpoint is downloaded by this check.
+
+The [smoke report](reports/transformer/lora_smoke.json) records 32 examples in one optimizer step, 3,170 trainable parameters in the tiny test architecture and a 14,200-byte adapter. Reloaded logits agreed exactly. These numbers validate the LoRA setup and serialization, not the parameter count or model quality of the future full-size detector.
 
 ## Reproducibility and responsible use
 

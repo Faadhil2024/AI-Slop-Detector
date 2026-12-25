@@ -25,8 +25,8 @@ PROFILES = {
     "bootstrap": Profile(1),
     "data": Profile(3, ("datasets", "pyarrow", "numpy", "scikit-learn")),
     "train": Profile(
-        15,
-        ("torch", "transformers", "peft", "accelerate", "datasets", "pyarrow", "numpy", "scikit-learn"),
+        5,
+        ("torch", "transformers", "peft", "accelerate", "tokenizers", "safetensors", "numpy", "scikit-learn", "psutil"),
         check_gpu=True,
     ),
     "rust": Profile(8, tools=("git", "rustc", "cargo")),
