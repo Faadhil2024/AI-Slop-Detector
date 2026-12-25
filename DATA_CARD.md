@@ -40,7 +40,21 @@ The upstream human label is a provenance assumption, not verified authorship. Wi
 - Selection: clean samples with random sampling decoding, no repetition penalty, and one human anchor plus one seeded candidate from each GPT, Mistral, MPT, LLaMA and Cohere family. All chosen samples stay linked through the documented human `source_id` field. The subset is intentionally not class-balanced at ingestion; the downstream training/evaluation protocol will control weighting and balance.
 - Groups are ranked by seed and source ID rather than CSV order or text content. The run stops rather than silently underfilling a domain or accepting indistinguishable human/AI representatives. Raw and normalized files remain outside Git.
 
-No official test labels are downloaded. No final train/validation/calibration/test assignment is made during normalization. Actual counts and snapshot hashes will be added after validating the real clean release.
+No official test labels are downloaded. No final train/validation/calibration/test assignment is made during normalization.
+
+### Verified RAID preparation
+
+The 20-group-per-domain smoke test produced 600 examples. The full 450-group-per-domain run produced 13,500 examples from 2,250 distinct human source groups after scanning 467,985 labeled clean records. Each group has one human example and exactly one selected generation per five family categories. Every sample ID is unique; all generated examples use clean sampling with no repetition penalty.
+
+| Measurement | Observed value |
+| --- | ---: |
+| Selected source groups per domain | 450 |
+| Records per domain | 2,700 |
+| Human samples | 2,250 |
+| Generated samples | 11,250 |
+| Raw snapshot size (bytes) | 801,662,741 |
+
+See the [aggregate RAID verification manifest](reports/data/raid_validation.json) for the observed snapshot hash, generator counts and output checksum. This is our locally constructed RAID research subset, not an official leaderboard score.
 
 ## Human writing evaluation
 

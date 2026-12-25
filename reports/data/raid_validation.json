@@ -1,0 +1,55 @@
+{
+  "domain_counts": {
+    "abstracts": 2700,
+    "books": 2700,
+    "recipes": 2700,
+    "reviews": 2700,
+    "wikipedia": 2700
+  },
+  "eligible_complete_groups_per_domain": {
+    "abstracts": 1766,
+    "books": 1781,
+    "recipes": 1772,
+    "reviews": 943,
+    "wiki": 1779
+  },
+  "family_counts": {
+    "cohere": 2250,
+    "gpt": 2250,
+    "human": 2250,
+    "llama": 2250,
+    "mistral": 2250,
+    "mpt": 2250
+  },
+  "generator_counts": {
+    "chatgpt": 564,
+    "cohere": 1068,
+    "cohere-chat": 1182,
+    "gpt2": 572,
+    "gpt3": 546,
+    "gpt4": 568,
+    "human": 2250,
+    "llama-chat": 2250,
+    "mistral": 1092,
+    "mistral-chat": 1158,
+    "mpt": 1134,
+    "mpt-chat": 1116
+  },
+  "groups": 2250,
+  "groups_per_domain": 450,
+  "input_sha256": "c5467bca6fc7f5c728c676450c7f84ce401df6c6ccc6d82c47e3b5f3c6d6fce4",
+  "label_counts": {
+    "0": 2250,
+    "1": 11250
+  },
+  "license_note": "RAID dataset card declares MIT; underlying source content retains its respective terms.",
+  "normalized_sha256": "7d264e1ceb8139014b92f893c397be9e9e2abb6214ff2be9367c6b186082206c",
+  "records": 13500,
+  "schema_version": 1,
+  "seed": 42,
+  "selection": "one human and one seeded clean sampling/no-penalty generation per family per group",
+  "source_dataset": "liamdugan/raid",
+  "source_download_url": "https://dataset.raid-bench.xyz/train_none.csv",
+  "source_partition": "labeled_train_non_adversarial",
+  "source_rows_scanned": 467985
+}

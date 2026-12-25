@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Wikipedia data preparation verified on the pinned source. No trained detector, benchmark scores or production-ready claims are available yet.
+**Status:** Wikipedia and RAID data preparation verified on their recorded source snapshots. No trained detector, benchmark scores or production-ready claims are available yet.
 
 ## Research question
 
