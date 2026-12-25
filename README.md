@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. Two classical baselines trained with validation-only results. Pretrained DistilBERT loading and a small real-data CPU LoRA fine-tuning smoke run passed; full transformer experiments, calibration and locked final evaluation are pending. There are no production-ready claims.
+**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. Both classical baselines and the Wikipedia-only DistilBERT experiment (E2) have full validation-only results. Mixed DistilBERT (E4), calibration and locked final evaluation are pending. There are no production-ready claims.
 
 ## Research question
 
@@ -171,7 +171,7 @@ The audit reads the same verified train/validation windows as the baseline, chec
 | Bucketed allocated token slots | 378,848 | 412,896 |
 | Reduction in allocated token slots | 22.72% | 18.06% |
 
-The [batch audit](reports/transformer/batch_audit.json) verifies exact CPU/GPU batch agreement and finite, nonzero FP16 gradients on an RTX 2050 with PyTorch 2.6.0+cu124. These are data-batching and synthetic CUDA probe results, not DistilBERT training or inference performance. Full fine-tuning remains gated by available storage and a working CUDA-enabled training environment.
+The [batch audit](reports/transformer/batch_audit.json) verifies exact CPU/GPU batch agreement and finite, nonzero FP16 gradients on an RTX 2050 with PyTorch 2.6.0+cu124. These are data-batching and synthetic CUDA probe results, not DistilBERT training or inference performance. Full fine-tuning can use explicit CPU fallback if a CUDA-enabled environment is unavailable.
 
 ## LoRA architecture smoke test
 
@@ -214,7 +214,26 @@ Once the smoke test passes and the selected runtime is ready, the two full condi
 
 Use `--device cpu` explicitly if CUDA is unavailable; full CPU training may take considerably longer. Smoke results are not comparable to the full baseline results. The best checkpoint contains just the adapter and classification layers, plus local validation predictions and an aggregate report. The trainer reloads the adapter into the same base and verifies a validation-batch logit round trip. Outputs are stored below `artifacts/transformer/runs/`; an existing run directory is never silently overwritten. Specify a new `--output-dir` to repeat a run. Calibration, threshold-selection and final test records are not opened.
 
-The [pretrained smoke report](reports/transformer/pretrained_smoke.json) verifies loading the official 267,954,768-byte checkpoint, one CPU optimizer step on four real training examples, and exact adapter reload agreement on four validation examples. The full-size wrapped model has 67,694,596 parameters, of which 739,586 (1.09%) are trainable, including both classification head layers. The serialized adapter is 2,962,192 bytes. The report intentionally omits accuracy and other quality scores for this extremely small smoke sample. Full E2 and E4 results have not been measured yet.
+The [pretrained smoke report](reports/transformer/pretrained_smoke.json) verifies loading the official 267,954,768-byte checkpoint, one CPU optimizer step on four real training examples, and exact adapter reload agreement on four validation examples. The full-size wrapped model has 67,694,596 parameters, of which 739,586 (1.09%) are trainable, including both classification head layers. The serialized adapter is 2,962,192 bytes. The report intentionally omits accuracy and other quality scores for this extremely small smoke sample.
+
+### E2: Wikipedia-only DistilBERT (measured validation results)
+
+[Full E2 report](reports/transformer/E2_validation.json). The CPU run completed all three epochs (375 optimizer steps), using the same 4,000 training samples and 2,526 ordered validation samples as E1. Validation AUROC was 0.8371, 0.8580 and 0.8588 across epochs; epoch 3 was selected by the predefined rule. The aggregate training and validation loops took 33.83 and 11.65 minutes respectively, excluding setup and artifact serialization.
+
+| Validation metric (uncalibrated, threshold 0.5) | E1: TF-IDF | E2: DistilBERT + LoRA |
+| --- | ---: | ---: |
+| Accuracy | 78.38% | 80.56% |
+| Precision | 86.22% | 82.37% |
+| Recall | 72.53% | 82.55% |
+| F1 | 78.79% | 82.46% |
+| AUROC | 0.8531 | 0.8588 |
+| Human false-positive rate | 14.36% | 21.90% |
+| Brier score | 0.1630 | 0.1563 |
+| ECE | 0.1000 | 0.1115 |
+
+E2 incorrectly labeled 247 of 1,128 human validation samples at this operating point. Its higher recall and F1 are accompanied by higher human false positives and worse ECE. No deployment threshold or superiority under distribution shift has been established. The adapter is 2,962,192 bytes, with exact validation-batch logit agreement after reload. The peak whole-process working set was 958.59 MiB; GPU training memory is not applicable to this CPU run. Adapter/prediction checksums, cohort lineage, ordered validation IDs and labels, and recomputed aggregate metrics were verified before recording the report.
+
+E4 must be trained using the unchanged mixed cohort before comparative calibration and locked evaluation. Larger training sets, longer contexts and additional architectures are potential follow-up experiments, not changes to this primary protocol.
 
 ## Reproducibility and responsible use
 
