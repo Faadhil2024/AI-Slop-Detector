@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Wikipedia and RAID preparation, leakage grouping and locked experimental splits verified. No trained detector, benchmark scores or production-ready claims are available yet.
+**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. No trained detector, benchmark scores or production-ready claims are available yet.
 
 ## Research question
 
@@ -39,10 +39,9 @@ python scripts/check_environment.py --profile bootstrap
 python scripts/check_environment.py --profile data
 python scripts/check_environment.py --profile train
 python scripts/check_environment.py --profile rust
-python -m unittest discover -s tests -v
 ```
 
-The `train` profile executes a small PyTorch matrix multiplication and requires CUDA unless `--allow-cpu` is provided. `--json` provides machine-readable results; `--check-network` optionally probes GitHub, Hugging Face and PyPI. Storage minima are conservative development safeguards (1, 3, 15 and 8 GiB for the respective profiles), not measured requirements of the completed system. The checker exits nonzero when a required check fails.
+The `train` profile executes a small PyTorch matrix multiplication and requires CUDA unless `--allow-cpu` is provided. `--json` provides machine-readable results; `--check-network` optionally probes GitHub, Hugging Face and PyPI. Storage minima are conservative development safeguards (1, 3, 15 and 8 GiB for the respective profiles), not measured requirements of the completed system. The checker exits nonzero when a required check fails. Run the full test suite from the baseline environment below, which includes the tokenizer dependency.
 
 ## Wikipedia data preparation
 
@@ -93,6 +92,26 @@ python -m scripts.select_training
 The [cohort configuration](configs/training_cohorts.json) selects two 4,000-sample, class-balanced candidate training sets from the verified training partition alone. Wikipedia-only uses 2,000 complete human/generated pairs. Mixed reuses 1,500 of those pairs and replaces the other 500 with one human/example-generation pair per RAID source group. RAID pairs are allocated across abstracts, reviews and Wikipedia, with GPT, Mistral and MPT generation counts balanced within each domain. This controls sample count and class balance while changing training diversity jointly across sources, domains and generators; it is not an isolated causal estimate of each factor. Multiple pairs from the same Wikipedia article may be selected, but remain within the same locked partition.
 
 Only sample-ID pair indexes and a manifest are written under `data/cohorts/`. The [verified candidate cohort report](reports/data/training_cohorts_validation.json) records the counts and pair-index checksums; repeated selection produced the same manifest. These are full-text candidates, not yet model-ready: both architectures will use the same clipped text windows, and any newly identical windows must be audited before freezing the final cohorts. Evaluation samples are not read by the selection component.
+
+## Shared model input windows
+
+Install the baseline dependencies in an isolated project environment. On Windows PowerShell, the following also reuses compatible numerical packages from an existing system Python installation:
+
+```powershell
+python -m venv --system-site-packages .venv
+.\.venv\Scripts\python.exe -m pip install --no-cache-dir --only-binary=:all: -r requirements-baseline.txt
+New-Item -ItemType Directory -Force data\tokenizer | Out-Null
+curl.exe --fail --location --output data\tokenizer\tokenizer.json "https://huggingface.co/distilbert/distilbert-base-uncased/resolve/12040accade4e8a0f71eabdb258fecc2e7e948be/tokenizer.json"
+.\.venv\Scripts\python.exe -m scripts.prepare_windows
+.\.venv\Scripts\python.exe -m scripts.select_training --split-dir data/windows --output-dir data/cohorts/windowed
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The [window configuration](configs/input_window.json) pins the Apache-2.0 DistilBERT tokenizer revision and file checksum. The 128-token budget includes `[CLS]` and `[SEP]`. Prefix clipping preserves the original characters for TF-IDF (rather than decoding normalized subwords), avoids cutting words in the middle where possible, and verifies the resulting WordPiece IDs for the transformer. The clipped text and matching input IDs are stored locally, not committed.
+
+Truncation can make previously distinct documents identical. The window audit detects collisions under both canonical text fingerprints and exact token sequences. It protects test, threshold, calibration and validation in that order, excluding colliding lower-priority rows without using their labels. It does not move documents between partitions or train on test data. Same-partition duplicates remain and are counted; a shared token sequence can legitimately have different labels. The original full-text split files are unchanged. Training must use the audited windows and reselected, matched cohorts, not the preliminary full-text indexes.
+
+The [window audit report](reports/data/window_validation.json) verifies 31,252 usable windows, zero cross-partition collisions under either representation and 10,987 unchanged test memberships. One training row yielded no content tokens and was excluded. The [final training cohort report](reports/data/windowed_training_cohorts_validation.json) confirms 4,000 balanced examples per condition, with 1,000 RAID examples in mixed training. Both manifests reproduced identically. The first-128-token limit truncates 15,737 usable examples (7,715 of 10,987 test examples), so results will describe short-prefix detection rather than unrestricted full-document classification.
 
 ## Reproducibility and responsible use
 

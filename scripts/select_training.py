@@ -10,6 +10,7 @@ from pathlib import Path
 from scripts.prepare_wikipedia import DATASET as WIKI_DATASET, file_sha256, stable_id
 from scripts.prepare_raid import DATASET as RAID_DATASET
 from scripts.split_documents import write_jsonl
+from scripts.prepare_windows import REPRESENTATION, KEYS
 
 
 def validate_config(config: dict) -> None:
@@ -127,6 +128,12 @@ def run_selection(config_path: Path, split_dir: Path, output_dir: Path) -> dict:
     report = {"schema_version": 1, "config": config, "input_train_sha256": digest,
               "selection": selection, "cohorts": {name: summarize(pairs) for name, pairs in cohorts.items()},
               "note": "Full-text candidate cohorts; shared model input-window and collision audit still required before training."}
+    if manifest.get("input_representation") is not None:
+        if (manifest["input_representation"] != REPRESENTATION or
+                manifest.get("crossings_after") != dict.fromkeys(KEYS, 0)):
+            raise ValueError("Training windows must have passed the shared representation leakage audit")
+        report.update(input_representation=REPRESENTATION, tokenizer_sha256=manifest["tokenizer_sha256"],
+                      note="Matched training cohorts selected from audited shared text windows; original locked partitions are unchanged.")
     output_dir.mkdir(parents=True, exist_ok=True)
     for name, pairs in cohorts.items():
         ids = [{"human_sample_id": h["sample_id"], "generated_sample_id": a["sample_id"]} for h, a in pairs]

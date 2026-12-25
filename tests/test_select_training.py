@@ -90,6 +90,16 @@ class SelectTrainingTests(unittest.TestCase):
             first = run_selection(config_path, split_dir, root / "first")
             second = run_selection(config_path, split_dir, root / "second")
             self.assertEqual(first, second)
+            window_manifest = {"output_sha256": {"train": digest}, "input_representation": "shared_wordpiece_prefix_v1",
+                               "crossings_after": {"window_fingerprint": 1, "input_ids_sha256": 0}, "tokenizer_sha256": "fixture"}
+            (split_dir / "split.manifest.json").write_text(json.dumps(window_manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "leakage audit"):
+                run_selection(config_path, split_dir, root / "failed-window-audit")
+            window_manifest["crossings_after"]["window_fingerprint"] = 0
+            (split_dir / "split.manifest.json").write_text(json.dumps(window_manifest), encoding="utf-8")
+            passed = run_selection(config_path, split_dir, root / "windowed")
+            self.assertEqual(passed["input_representation"], "shared_wordpiece_prefix_v1")
+            self.assertEqual(passed["tokenizer_sha256"], "fixture")
             with train.open("a", encoding="utf-8") as stream:
                 stream.write("{}\n")
             with self.assertRaisesRegex(ValueError, "checksum"):

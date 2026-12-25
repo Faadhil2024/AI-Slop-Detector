@@ -1,0 +1,152 @@
+{
+  "config": {
+    "heldout_domains": [
+      "books",
+      "recipes"
+    ],
+    "heldout_generator_families": [
+      "llama",
+      "cohere"
+    ],
+    "minimum_threshold_human_groups": 1000,
+    "seed": 42,
+    "seen_domain_group_percentages": {
+      "calibration": 10,
+      "test": 20,
+      "threshold": 20,
+      "train": 40,
+      "validation": 10
+    }
+  },
+  "crossings_after": {
+    "input_ids_sha256": 0,
+    "window_fingerprint": 0
+  },
+  "crossings_before": {
+    "input_ids_sha256": 0,
+    "window_fingerprint": 0
+  },
+  "excluded_cross_partition_collisions": {
+    "calibration": 0,
+    "test": 0,
+    "threshold": 0,
+    "train": 0,
+    "validation": 0
+  },
+  "excluded_empty_windows": {
+    "calibration": 0,
+    "test": 0,
+    "threshold": 0,
+    "train": 1,
+    "validation": 0
+  },
+  "input_representation": "shared_wordpiece_prefix_v1",
+  "input_sha256": {
+    "calibration": "107a619cd66d8b09383704451eacd9da2ced26b197483abafb19f9dc576412ce",
+    "test": "8174b55116b503df85526fe9d7cb8d6135e769c6e02dafe8a0ad82350333d410",
+    "threshold": "568ca2a0f2face1fbdf6d3604a5a8cc635f72051eeff39458934d6d374464cf5",
+    "train": "bdb808537eaaa74009d9da55aeb41e3ef4e02a8289475733aca43a60575d61c2",
+    "validation": "45d55042876591697d2f5bbbc04becae0fd6a275da7900b859896aed154181cf"
+  },
+  "note": "Same-partition duplicates are retained and counted; no labels are used to resolve cross-partition collisions. No model scores were computed.",
+  "output_sha256": {
+    "calibration": "00951c6a9e5fb55439e8a00485b4e0b13f7ac98aef3001318e059b555ae3b94e",
+    "test": "549416efaab60a600a38099f1038f2c329f0aad11b6baed5c32a6dbc994bd36d",
+    "threshold": "83ecdbb8099abf85c50b63b18798bcabccf922d28fc7e00a00377804ea77d8d6",
+    "train": "522ba77a0de097b74efb0a7bcab7bf27f540c84e7b09279c459486e92d02a5af",
+    "validation": "c7b7d4c83b475b9c3f9b9b9488b398fc776e71f7f697046f58d3b5ec2446941a"
+  },
+  "partition_priority": [
+    "test",
+    "threshold",
+    "calibration",
+    "validation",
+    "train"
+  ],
+  "partitions": {
+    "calibration": {
+      "groups": 650,
+      "labels": {
+        "0": 1146,
+        "1": 1418
+      },
+      "max_tokens": 128,
+      "median_tokens": 108.5,
+      "min_tokens": 22,
+      "records": 2564,
+      "repeated_token_sequences": 0,
+      "repeated_window_fingerprints": 0,
+      "truncated_records": 1018
+    },
+    "test": {
+      "groups": 2199,
+      "labels": {
+        "0": 3151,
+        "1": 7836
+      },
+      "max_tokens": 128,
+      "median_tokens": 128.0,
+      "min_tokens": 14,
+      "records": 10987,
+      "repeated_token_sequences": 0,
+      "repeated_window_fingerprints": 0,
+      "truncated_records": 7715
+    },
+    "threshold": {
+      "groups": 1299,
+      "labels": {
+        "0": 2267,
+        "1": 2814
+      },
+      "max_tokens": 128,
+      "median_tokens": 110.0,
+      "min_tokens": 19,
+      "records": 5081,
+      "repeated_token_sequences": 0,
+      "repeated_window_fingerprints": 0,
+      "truncated_records": 2055
+    },
+    "train": {
+      "groups": 2598,
+      "labels": {
+        "0": 4506,
+        "1": 5588
+      },
+      "max_tokens": 128,
+      "median_tokens": 109.0,
+      "min_tokens": 20,
+      "records": 10094,
+      "repeated_token_sequences": 0,
+      "repeated_window_fingerprints": 0,
+      "truncated_records": 3970
+    },
+    "validation": {
+      "groups": 650,
+      "labels": {
+        "0": 1128,
+        "1": 1398
+      },
+      "max_tokens": 128,
+      "median_tokens": 109.0,
+      "min_tokens": 23,
+      "records": 2526,
+      "repeated_token_sequences": 0,
+      "repeated_window_fingerprints": 0,
+      "truncated_records": 979
+    }
+  },
+  "schema_version": 1,
+  "source_split_manifest_sha256": "aa5c12a27541b3cbf711ab77c29a9f3b8541700406551b53d7578c4450d9b343",
+  "threshold_independent_human_groups": 1299,
+  "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+  "tokenizers_version": "0.22.1",
+  "window_config": {
+    "cls_id": 101,
+    "max_length": 128,
+    "model_id": "distilbert/distilbert-base-uncased",
+    "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+    "sep_id": 102,
+    "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+    "vocab_size": 30522
+  }
+}

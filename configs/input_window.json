@@ -1,0 +1,9 @@
+{
+  "model_id": "distilbert/distilbert-base-uncased",
+  "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+  "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+  "max_length": 128,
+  "vocab_size": 30522,
+  "cls_id": 101,
+  "sep_id": 102
+}
