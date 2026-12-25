@@ -14,6 +14,20 @@ Each valid pair becomes two examples with one binary label each (0 for the sourc
 
 The manifest records checksums, pair and group counts, label counts, and the number of skipped examples. No train/validation/test partition is assigned at this stage. Cross-dataset duplicate linking and holdout assignment are separate components.
 
+### Verified full-file preparation
+
+| Check | Observed result |
+| --- | ---: |
+| Source rows scanned | 9,970 |
+| Identical-text pairs excluded | 5 |
+| Repeated pairs excluded | 0 |
+| Accepted pairs | 9,965 |
+| Human samples | 9,965 |
+| Generated samples | 9,965 |
+| Unique article groups | 5,162 |
+
+[The aggregate validation manifest](reports/data/wikipedia_validation.json) records the verified input and output checksums. A second full run produced the same output checksum. Every sample ID is unique, each accepted pair contains one sample with each label and the same source group, and canonical titles map consistently to a single article group. These are preparation measurements, not classifier results.
+
 ### Limitations
 
 The upstream human label is a provenance assumption, not verified authorship. Wikipedia edits may themselves contain generated content. The paired dataset covers one domain and generator family; results on it alone cannot establish out-of-distribution generalization. A `--limit` run is only a pipeline check, not a representative training sample.

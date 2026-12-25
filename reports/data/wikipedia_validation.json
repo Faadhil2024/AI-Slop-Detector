@@ -1,0 +1,22 @@
+{
+  "article_groups": 5162,
+  "blank_lines_skipped": 0,
+  "duplicate_pairs_skipped": 0,
+  "grouping": "canonical Wikipedia article title; cross-dataset grouping remains a later step",
+  "identical_text_pairs_skipped": 5,
+  "input_sha256": "1a3e3fe05c5ebe059ea749bc920dd90cfbfe27008afbf0345c2fbd63a69d4bfb",
+  "label_counts": {
+    "0": 9965,
+    "1": 9965
+  },
+  "license_note": "Upstream dataset card declares MIT; Wikipedia article text retains its source terms.",
+  "normalized_sha256": "1248c1a3192d7a5e9ed2ad743a55f97948ab4427439a45031485257b7f682fbd",
+  "pair_limit": null,
+  "pairs": 9965,
+  "records": 19930,
+  "schema_version": 1,
+  "source_dataset": "gouwsxander/wikipedia-human-ai",
+  "source_download_url": "https://huggingface.co/datasets/gouwsxander/wikipedia-human-ai/resolve/16d0413462f4527e01aa47ff853fbf5454cdadd1/wikipedia.jsonl",
+  "source_revision": "16d0413462f4527e01aa47ff853fbf5454cdadd1",
+  "source_rows_scanned": 9970
+}
