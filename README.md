@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Environment setup. No trained detector, benchmark scores or production-ready claims are available yet.
+**Status:** Environment setup and readiness checks. No trained detector, benchmark scores or production-ready claims are available yet.
 
 ## Research question
 
@@ -29,6 +29,20 @@ The primary comparison evaluates TF-IDF with logistic regression and DistilBERT 
 | Benchmarking | Shared input windows, model export, hardware and measurement protocol |
 
 The Rust runtime will execute inference locally rather than call a Python API. Performance improvements will be measured, not assumed.
+
+## Development preflight
+
+The environment checker uses only the Python standard library and does not install packages or modify another project. Run it from the repository root:
+
+```shell
+python scripts/check_environment.py --profile bootstrap
+python scripts/check_environment.py --profile data
+python scripts/check_environment.py --profile train
+python scripts/check_environment.py --profile rust
+python -m unittest discover -s tests -v
+```
+
+The `train` profile executes a small PyTorch matrix multiplication and requires CUDA unless `--allow-cpu` is provided. `--json` provides machine-readable results; `--check-network` optionally probes GitHub, Hugging Face and PyPI. Storage minima are conservative development safeguards (1, 3, 15 and 8 GiB for the respective profiles), not measured requirements of the completed system. The checker exits nonzero when a required check fails.
 
 ## Reproducibility and responsible use
 
