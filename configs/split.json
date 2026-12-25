@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "seen_domain_group_percentages": {
+    "train": 40,
+    "validation": 10,
+    "calibration": 10,
+    "threshold": 20,
+    "test": 20
+  },
+  "heldout_domains": ["books", "recipes"],
+  "heldout_generator_families": ["llama", "cohere"],
+  "minimum_threshold_human_groups": 1000
+}

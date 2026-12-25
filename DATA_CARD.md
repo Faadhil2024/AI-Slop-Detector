@@ -59,3 +59,17 @@ See the [aggregate RAID verification manifest](reports/data/raid_validation.json
 ## Human writing evaluation
 
 Learner-corpus source terms and measured counts will be recorded if suitable access is available. No learner-corpus material is claimed as acquired or used yet.
+
+## Experimental partition audit
+
+The joint [grouping report](reports/data/grouping_validation.json) and [split report](reports/data/split_validation.json) record the verified inputs, group construction and partition checksums. Grouping preceded splitting. Book summaries and recipes are held-out domains; LLaMA and Cohere are held-out generator families. Groups that contain held-out domains are reserved entirely for final testing. Held-out generator samples belonging to development groups are discarded rather than moved to test, preserving source-group isolation.
+
+| Partition | Human | Generated | Total |
+| --- | ---: | ---: | ---: |
+| Train | 4,506 | 5,589 | 10,095 |
+| Validation | 1,128 | 1,398 | 2,526 |
+| Calibration | 1,146 | 1,418 | 2,564 |
+| Threshold selection | 2,267 | 2,814 | 5,081 |
+| Locked test | 3,151 | 7,836 | 10,987 |
+
+These are the verified partition counts, not training-sample selection or model performance. Development experiments may only use train, validation, calibration and threshold partitions for their designated purposes. Final test scores must not determine thresholds or hyperparameters; human test records reused across generator panels must not be counted more than once in aggregate metrics. Exact duplicate and source-group overlap checks are exhaustive for the provided identifiers and fingerprints; near-duplicate linkage is approximate and cannot guarantee the absence of every semantic overlap.

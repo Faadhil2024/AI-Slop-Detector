@@ -1,0 +1,175 @@
+{
+  "config": {
+    "heldout_domains": [
+      "books",
+      "recipes"
+    ],
+    "heldout_generator_families": [
+      "llama",
+      "cohere"
+    ],
+    "minimum_threshold_human_groups": 1000,
+    "seed": 42,
+    "seen_domain_group_percentages": {
+      "calibration": 10,
+      "test": 20,
+      "threshold": 20,
+      "train": 40,
+      "validation": 10
+    }
+  },
+  "crossings": {
+    "exact_fingerprint_crossings": 0,
+    "leakage_group_crossings": 0,
+    "source_group_crossings": 0
+  },
+  "excluded_records": {
+    "duplicate_exact_text": 17,
+    "heldout_generator_in_development_group": 2160
+  },
+  "group_index_sha256": "eb540ef05ebfb2b4f687851034b0e4de3f318b29182a7b3c8e851fcc8e79a476",
+  "included_records": 31253,
+  "input_records": 33430,
+  "note": "Human test samples are reused across generator panels but must not be double-counted in pooled metrics.",
+  "output_sha256": {
+    "calibration": "107a619cd66d8b09383704451eacd9da2ced26b197483abafb19f9dc576412ce",
+    "split_index": "6d76d2ea8b4e1924ec0bfacb6d0130993364cf38529e81fea923fc13b670ad78",
+    "test": "8174b55116b503df85526fe9d7cb8d6135e769c6e02dafe8a0ad82350333d410",
+    "threshold": "568ca2a0f2face1fbdf6d3604a5a8cc635f72051eeff39458934d6d374464cf5",
+    "train": "bdb808537eaaa74009d9da55aeb41e3ef4e02a8289475733aca43a60575d61c2",
+    "validation": "45d55042876591697d2f5bbbc04becae0fd6a275da7900b859896aed154181cf"
+  },
+  "partitions": {
+    "calibration": {
+      "domains": {
+        "abstracts": 180,
+        "reviews": 180,
+        "wikipedia": 2204
+      },
+      "generator_families": {
+        "gpt": 1148,
+        "human": 1146,
+        "mistral": 135,
+        "mpt": 135
+      },
+      "groups": 650,
+      "labels": {
+        "0": 1146,
+        "1": 1418
+      },
+      "records": 2564
+    },
+    "test": {
+      "domains": {
+        "abstracts": 540,
+        "books": 2700,
+        "recipes": 2700,
+        "reviews": 540,
+        "wikipedia": 4507
+      },
+      "generator_families": {
+        "cohere": 1170,
+        "gpt": 3156,
+        "human": 3151,
+        "llama": 1170,
+        "mistral": 1170,
+        "mpt": 1170
+      },
+      "groups": 2199,
+      "labels": {
+        "0": 3151,
+        "1": 7836
+      },
+      "records": 10987
+    },
+    "threshold": {
+      "domains": {
+        "abstracts": 360,
+        "reviews": 360,
+        "wikipedia": 4361
+      },
+      "generator_families": {
+        "gpt": 2274,
+        "human": 2267,
+        "mistral": 270,
+        "mpt": 270
+      },
+      "groups": 1299,
+      "labels": {
+        "0": 2267,
+        "1": 2814
+      },
+      "records": 5081
+    },
+    "train": {
+      "domains": {
+        "abstracts": 720,
+        "reviews": 720,
+        "wikipedia": 8655
+      },
+      "generator_families": {
+        "gpt": 4509,
+        "human": 4506,
+        "mistral": 540,
+        "mpt": 540
+      },
+      "groups": 2598,
+      "labels": {
+        "0": 4506,
+        "1": 5589
+      },
+      "records": 10095
+    },
+    "validation": {
+      "domains": {
+        "abstracts": 180,
+        "reviews": 180,
+        "wikipedia": 2166
+      },
+      "generator_families": {
+        "gpt": 1128,
+        "human": 1128,
+        "mistral": 135,
+        "mpt": 135
+      },
+      "groups": 650,
+      "labels": {
+        "0": 1128,
+        "1": 1398
+      },
+      "records": 2526
+    }
+  },
+  "schema_version": 1,
+  "source_inputs": [
+    {
+      "dataset": "gouwsxander/wikipedia-human-ai",
+      "records": 19930,
+      "sha256": "1248c1a3192d7a5e9ed2ad743a55f97948ab4427439a45031485257b7f682fbd"
+    },
+    {
+      "dataset": "liamdugan/raid",
+      "records": 13500,
+      "sha256": "7d264e1ceb8139014b92f893c397be9e9e2abb6214ff2be9367c6b186082206c"
+    }
+  ],
+  "test_panels": {
+    "seen_domain_seen_generator": {
+      "generated_records": 2796,
+      "human_records": 2251
+    },
+    "seen_domain_unseen_generator": {
+      "generated_records": 540,
+      "human_records": 2251
+    },
+    "unseen_domain_seen_generator": {
+      "generated_records": 2700,
+      "human_records": 900
+    },
+    "unseen_domain_unseen_generator": {
+      "generated_records": 1800,
+      "human_records": 900
+    }
+  },
+  "threshold_independent_human_groups": 1299
+}

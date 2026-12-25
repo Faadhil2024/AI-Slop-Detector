@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Wikipedia and RAID preparation and cross-dataset leakage grouping verified. No trained detector, benchmark scores or production-ready claims are available yet.
+**Status:** Wikipedia and RAID preparation, leakage grouping and locked experimental splits verified. No trained detector, benchmark scores or production-ready claims are available yet.
 
 ## Research question
 
@@ -71,6 +71,18 @@ python -m scripts.group_documents
 The grouping component verifies both normalized input manifests and builds a metadata-only index linking original source groups, shared canonical titles in the same domain, exact text fingerprints and likely near-duplicates. A connected component receives one stable leakage-group ID. Near-duplicate candidates use bottom-k word-shingle sketches and are confirmed by Jaccard similarity; this is approximate and does not prove that every possible semantic duplicate was found. Conflicting labels and repeated fingerprints are flagged for downstream handling. The later split engine must use these group IDs rather than split individual rows.
 
 The [verified grouping report](reports/data/grouping_validation.json) covers all 33,430 prepared records. It reduces 7,412 original source groups to 7,396 connected leakage groups: 15 exact-duplicate links and one confirmed near-duplicate link. No exact fingerprint or original source group crosses the resulting components. This is a grouping audit, not yet a train/test split audit.
+
+## Locked experimental splits
+
+```shell
+python -m scripts.split_documents
+```
+
+The versioned [split configuration](configs/split.json) allocates seen-domain leakage groups 40% train, 10% validation, 10% calibration, 20% threshold selection and 20% test, stratified by domain and source-dataset membership. Groups containing book summaries or recipes are assigned entirely to final test. LLaMA and Cohere generations are excluded from all development partitions, including calibration and threshold selection. They are retained only within the locked test groups. Exact duplicate samples are retained once, and label-conflicting text is excluded after grouping.
+
+Threshold selection requires at least 1,000 independent human leakage groups. The component refuses to publish splits if groups or exact fingerprints cross partitions, development data contains holdout material, or any final test panel is empty. All output records and split indexes remain ignored under `data/splits/`; only aggregate reports are committed.
+
+The [verified split report](reports/data/split_validation.json) records **31,253 included samples** after removing 2,160 held-out generator variants from development groups and 17 exact duplicate samples. The locked test contains 10,987 samples; the threshold-selection partition contains 1,299 independent human leakage groups. All three crossing checks are zero. Repeating the split produced an identical manifest, including all output checksums.
 
 ## Reproducibility and responsible use
 
