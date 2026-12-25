@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. Both classical baselines and the Wikipedia-only DistilBERT experiment (E2) have full validation-only results. Mixed DistilBERT (E4), calibration and locked final evaluation are pending. There are no production-ready claims.
+**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. All four primary training experiments have full validation-only results. Calibration, operating-point selection and locked final evaluation are pending. There are no production-ready claims.
 
 ## Research question
 
@@ -216,24 +216,45 @@ Use `--device cpu` explicitly if CUDA is unavailable; full CPU training may take
 
 The [pretrained smoke report](reports/transformer/pretrained_smoke.json) verifies loading the official 267,954,768-byte checkpoint, one CPU optimizer step on four real training examples, and exact adapter reload agreement on four validation examples. The full-size wrapped model has 67,694,596 parameters, of which 739,586 (1.09%) are trainable, including both classification head layers. The serialized adapter is 2,962,192 bytes. The report intentionally omits accuracy and other quality scores for this extremely small smoke sample.
 
-### E2: Wikipedia-only DistilBERT (measured validation results)
+### Completed transformer experiments (measured validation results)
 
-[Full E2 report](reports/transformer/E2_validation.json). The CPU run completed all three epochs (375 optimizer steps), using the same 4,000 training samples and 2,526 ordered validation samples as E1. Validation AUROC was 0.8371, 0.8580 and 0.8588 across epochs; epoch 3 was selected by the predefined rule. The aggregate training and validation loops took 33.83 and 11.65 minutes respectively, excluding setup and artifact serialization.
+Both LoRA runs used the same model and training configuration. Each completed three epochs (375 optimizer steps) with 4,000 matched-cohort training samples. Checkpoint selection used validation AUROC only; epoch 3 was selected for both. All four models scored the exact same 2,526 ordered validation samples. The CPU training and validation loop timings below exclude setup and artifact serialization.
 
-| Validation metric (uncalibrated, threshold 0.5) | E1: TF-IDF | E2: DistilBERT + LoRA |
+| Transformer run | E2: Wikipedia-only | E4: Mixed |
 | --- | ---: | ---: |
-| Accuracy | 78.38% | 80.56% |
-| Precision | 86.22% | 82.37% |
-| Recall | 72.53% | 82.55% |
-| F1 | 78.79% | 82.46% |
-| AUROC | 0.8531 | 0.8588 |
-| Human false-positive rate | 14.36% | 21.90% |
-| Brier score | 0.1630 | 0.1563 |
-| ECE | 0.1000 | 0.1115 |
+| Validation AUROC, epoch 1 | 0.8371 | 0.8637 |
+| Validation AUROC, epoch 2 | 0.8580 | 0.8892 |
+| Validation AUROC, epoch 3 | 0.8588 | 0.8990 |
+| Training duration | 33.83 min | 36.90 min |
+| Validation duration | 11.65 min | 12.19 min |
+| Peak Python process working set | 958.59 MiB | 908.57 MiB |
+| Adapter size | 2,962,192 bytes | 2,962,192 bytes |
+| Reload max logit delta | 0 | 0 |
 
-E2 incorrectly labeled 247 of 1,128 human validation samples at this operating point. Its higher recall and F1 are accompanied by higher human false positives and worse ECE. No deployment threshold or superiority under distribution shift has been established. The adapter is 2,962,192 bytes, with exact validation-batch logit agreement after reload. The peak whole-process working set was 958.59 MiB; GPU training memory is not applicable to this CPU run. Adapter/prediction checksums, cohort lineage, ordered validation IDs and labels, and recomputed aggregate metrics were verified before recording the report.
+Full aggregate reports: [E2](reports/transformer/E2_validation.json) and [E4](reports/transformer/E4_validation.json). Adapter/prediction checksums, training-cohort lineage, exact validation ID/label agreement and independently recomputed aggregate metrics were verified before recording each report. GPU training memory is not applicable to the CPU runs.
 
-E4 must be trained using the unchanged mixed cohort before comparative calibration and locked evaluation. Larger training sets, longer contexts and additional architectures are potential follow-up experiments, not changes to this primary protocol.
+### Four-way validation comparison
+
+| Metric (uncalibrated, threshold 0.5) | E1: TF-IDF Wiki | E2: DistilBERT Wiki | E3: TF-IDF Mixed | E4: DistilBERT Mixed |
+| --- | ---: | ---: | ---: | ---: |
+| Accuracy | 78.38% | 80.56% | 80.13% | 81.12% |
+| Precision | 86.22% | 82.37% | 85.16% | 79.92% |
+| Recall | 72.53% | 82.55% | 77.61% | 87.98% |
+| F1 | 78.79% | 82.46% | 81.21% | 83.76% |
+| AUROC | 0.8531 | 0.8588 | 0.8792 | 0.8990 |
+| Human false-positive rate | 14.36% | 21.90% | 16.76% | 27.39% |
+| Brier score | 0.1630 | 0.1563 | 0.1531 | 0.1359 |
+| ECE | 0.1000 | 0.1115 | 0.1067 | 0.0712 |
+
+| Validation AUROC by domain | E1 | E2 | E3 | E4 |
+| --- | ---: | ---: | ---: | ---: |
+| Abstracts | 0.5358 | 0.6066 | 0.7081 | 0.7021 |
+| Reviews | 0.6775 | 0.7753 | 0.8278 | 0.8512 |
+| Wikipedia | 0.9088 | 0.9274 | 0.9070 | 0.9256 |
+
+E4 achieves the highest aggregate AUROC and F1, and lowest Brier score and ECE on validation. Compared with E2, mixed training improves AUROC by approximately 0.0402. The gains are not uniform across domains: E3 slightly exceeds E4 on abstracts. At the default threshold, E4 incorrectly labels 309 of 1,128 human validation samples (E2: 247), despite its higher recall. Higher AUROC does not imply a low false-positive rate at an arbitrary threshold; separate calibration and threshold-selection partitions are required. These are descriptive validation comparisons from one seed, not final held-out results or proof of statistically significant improvements.
+
+The four trained candidates remain fixed for comparative calibration and locked evaluation. Larger training sets, longer contexts and additional architectures are potential follow-up experiments, not changes to this primary protocol.
 
 ## Reproducibility and responsible use
 
