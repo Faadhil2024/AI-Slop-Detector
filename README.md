@@ -54,6 +54,14 @@ python -m scripts.prepare_wikipedia --download --limit 200
 
 Once the smoke test passes, omit `--limit` to prepare the full pinned file. The pipeline writes the normalized examples and a checksum/count manifest beneath the Git-ignored `data/processed/` directory. See [DATA_CARD.md](DATA_CARD.md) for provenance and limitations. This component does not yet assign the experimental splits.
 
+The RAID component also uses only the standard library and scans the official clean CSV sequentially instead of holding the complete benchmark in memory. The initial smoke test samples 20 complete source groups per domain:
+
+```shell
+python -m scripts.prepare_raid --download --groups-per-domain 20
+```
+
+This downloads approximately 802 MB (the clean labeled release, not the full adversarial dataset). Subsequent runs reuse that ignored raw file. The default 450 groups per domain is a proposed full-subset target, subject to verifying actual coverage and hardware limits. The manifest records the exact snapshot SHA-256; use `--expected-sha256` when reproducing a previously verified run.
+
 ## Reproducibility and responsible use
 
 This is a research detector, not a tool for establishing authorship or proving academic misconduct. A model score reflects statistical similarity to training data and can be wrong, particularly on unfamiliar writing styles. Ambiguous predictions will support abstention.

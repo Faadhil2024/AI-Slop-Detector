@@ -32,6 +32,16 @@ The manifest records checksums, pair and group counts, label counts, and the num
 
 The upstream human label is a provenance assumption, not verified authorship. Wikipedia edits may themselves contain generated content. The paired dataset covers one domain and generator family; results on it alone cannot establish out-of-distribution generalization. A `--limit` run is only a pipeline check, not a representative training sample.
 
-## RAID and human writing evaluation
+## RAID subset
 
-Source licensing, file revisions, selection criteria and measured counts will be documented when those acquisition components are validated. Until then, no RAID or learner-corpus material is claimed as acquired or used.
+- Source: [RAID dataset card](https://huggingface.co/datasets/liamdugan/raid) and [official benchmark repository](https://github.com/liamdugan/raid). The card declares MIT; original source material in the benchmark has its own terms. We use the public labeled release for local research without redistributing its texts or claiming rights in underlying articles, reviews, recipes or abstracts.
+- Input: [clean labeled training export](https://dataset.raid-bench.xyz/train_none.csv), approximately 802 MB according to the benchmark repository. The official hosted CSV does not expose an immutable revision/checksum in its README. The script records the actual SHA-256 of downloaded bytes; subsequent runs can require that exact hash.
+- Domains: Wikipedia, scientific abstracts, movie reviews, book summaries and recipes. These are the planned domain partitions, not an official RAID leaderboard test.
+- Selection: clean samples with random sampling decoding, no repetition penalty, and one human anchor plus one seeded candidate from each GPT, Mistral, MPT, LLaMA and Cohere family. All chosen samples stay linked through the documented human `source_id` field. The subset is intentionally not class-balanced at ingestion; the downstream training/evaluation protocol will control weighting and balance.
+- Groups are ranked by seed and source ID rather than CSV order or text content. The run stops rather than silently underfilling a domain or accepting indistinguishable human/AI representatives. Raw and normalized files remain outside Git.
+
+No official test labels are downloaded. No final train/validation/calibration/test assignment is made during normalization. Actual counts and snapshot hashes will be added after validating the real clean release.
+
+## Human writing evaluation
+
+Learner-corpus source terms and measured counts will be recorded if suitable access is available. No learner-corpus material is claimed as acquired or used yet.
