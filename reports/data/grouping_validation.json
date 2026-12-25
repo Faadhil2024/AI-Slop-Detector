@@ -1,0 +1,38 @@
+{
+  "conflicting_label_fingerprints": 0,
+  "conflicting_label_records": 0,
+  "cross_domain_groups": 0,
+  "duplicate_fingerprints": 12,
+  "duplicate_fingerprints_across_source_groups": 11,
+  "exact_duplicate_links": 15,
+  "index_sha256": "eb540ef05ebfb2b4f687851034b0e4de3f318b29182a7b3c8e851fcc8e79a476",
+  "inputs": [
+    {
+      "dataset": "gouwsxander/wikipedia-human-ai",
+      "records": 19930,
+      "sha256": "1248c1a3192d7a5e9ed2ad743a55f97948ab4427439a45031485257b7f682fbd"
+    },
+    {
+      "dataset": "liamdugan/raid",
+      "records": 13500,
+      "sha256": "7d264e1ceb8139014b92f893c397be9e9e2abb6214ff2be9367c6b186082206c"
+    }
+  ],
+  "largest_group_records": 22,
+  "leakage_groups": 7396,
+  "near_duplicate": {
+    "candidate_comparisons": 2029,
+    "confirmed_links": 1,
+    "jaccard_threshold": 0.8,
+    "min_shared_sketch": 3,
+    "min_shingles": 20,
+    "short_texts_skipped": 396,
+    "sketch_size": 16,
+    "word_shingle_size": 5
+  },
+  "note": "Near-duplicate search is approximate; exact fingerprints and title linkage are exhaustive.",
+  "original_source_groups": 7412,
+  "records": 33430,
+  "schema_version": 1,
+  "title_links": 0
+}

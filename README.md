@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Wikipedia and RAID data preparation verified on their recorded source snapshots. No trained detector, benchmark scores or production-ready claims are available yet.
+**Status:** Wikipedia and RAID preparation and cross-dataset leakage grouping verified. No trained detector, benchmark scores or production-ready claims are available yet.
 
 ## Research question
 
@@ -61,6 +61,16 @@ python -m scripts.prepare_raid --download --groups-per-domain 20
 ```
 
 This downloads approximately 802 MB (the clean labeled release, not the full adversarial dataset). Subsequent runs reuse that ignored raw file. The default 450 groups per domain is a proposed full-subset target, subject to verifying actual coverage and hardware limits. The manifest records the exact snapshot SHA-256; use `--expected-sha256` when reproducing a previously verified run.
+
+## Leakage-safe document grouping
+
+```shell
+python -m scripts.group_documents
+```
+
+The grouping component verifies both normalized input manifests and builds a metadata-only index linking original source groups, shared canonical titles in the same domain, exact text fingerprints and likely near-duplicates. A connected component receives one stable leakage-group ID. Near-duplicate candidates use bottom-k word-shingle sketches and are confirmed by Jaccard similarity; this is approximate and does not prove that every possible semantic duplicate was found. Conflicting labels and repeated fingerprints are flagged for downstream handling. The later split engine must use these group IDs rather than split individual rows.
+
+The [verified grouping report](reports/data/grouping_validation.json) covers all 33,430 prepared records. It reduces 7,412 original source groups to 7,396 connected leakage groups: 15 exact-duplicate links and one confirmed near-duplicate link. No exact fingerprint or original source group crosses the resulting components. This is a grouping audit, not yet a train/test split audit.
 
 ## Reproducibility and responsible use
 
