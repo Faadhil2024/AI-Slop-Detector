@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. Two classical baselines trained, with validation-only results. Transformer, calibration and locked final evaluation are pending; there are no production-ready claims.
+**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. Two classical baselines trained with validation-only results. Transformer batching and a CUDA FP16 smoke test passed; pretrained fine-tuning, calibration and locked final evaluation are pending. There are no production-ready claims.
 
 ## Research question
 
@@ -147,6 +147,31 @@ Both models fit 4,000 examples and scored the identical 2,526-example validation
 Mixed training improved validation AUROC for abstracts (0.5358 to 0.7081) and reviews (0.6775 to 0.8278), while Wikipedia AUROC was nearly unchanged (0.9088 to 0.9070). These observations suggest that training diversity can help on some domains, but the unseen-domain and unseen-generator test is still required. The default threshold also produces many false positives, and the mixed model's false-positive rate and ECE are higher. Neither result supports reliable authorship judgments.
 
 The aggregate [E1 report](reports/baseline/E1_validation.json) and [E3 report](reports/baseline/E3_validation.json) contain per-domain metrics, per-generator recall, probability reliability bins, lineage and artifact checksums. Independent retraining produced identical model files and validation prediction hashes on this laptop, as recorded in the [reproducibility report](reports/baseline/reproducibility.json). To repeat without overwriting the primary artifacts, append `--output-dir artifacts/baseline/repeat` to each full training command and compare the `model_sha256` and `validation_predictions_sha256` fields. Timing is not expected to reproduce exactly.
+
+## Memory-aware transformer batching
+
+The initial [batching configuration](configs/transformer_batches.json) uses four training examples per micro-batch and eight micro-batches per optimizer step (effective batch size 32). Precomputed WordPiece IDs are padded to a multiple of eight within each batch, never beyond 128 tokens. A fixed-seed shuffled length-bucket schedule reduces padding without dropping examples or using labels to form buckets. Validation preserves the original sample order. Gradient accumulation weights each mean micro-batch loss by its share of the total examples in the optimizer step, including a potentially shorter final batch.
+
+Run the audit from an environment with PyTorch installed; no Transformers package or model weights are needed:
+
+```powershell
+python -m scripts.check_transformer_batches --device cpu
+# From an existing CUDA-enabled Python environment:
+python -m scripts.check_transformer_batches --device cuda
+```
+
+The audit reads the same verified train/validation windows as the baseline, checks that each sample's IDs and masks survive collation, and optionally transfers a real batch to CUDA and performs a small synthetic FP16 matrix-product backward pass. The full unit test suite now also requires PyTorch (CPU is sufficient).
+
+| One training epoch | Wikipedia-only | Mixed |
+| --- | ---: | ---: |
+| Training samples | 4,000 | 4,000 |
+| Micro-batches | 1,000 | 1,000 |
+| Planned optimizer steps | 125 | 125 |
+| Unbucketed allocated token slots | 490,240 | 503,904 |
+| Bucketed allocated token slots | 378,848 | 412,896 |
+| Reduction in allocated token slots | 22.72% | 18.06% |
+
+The [batch audit](reports/transformer/batch_audit.json) verifies exact CPU/GPU batch agreement and finite, nonzero FP16 gradients on an RTX 2050 with PyTorch 2.6.0+cu124. These are data-batching and synthetic CUDA probe results, not DistilBERT training or inference performance. Full fine-tuning remains gated by available storage and installation of the required model libraries in an isolated environment.
 
 ## Reproducibility and responsible use
 

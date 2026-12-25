@@ -1,0 +1,9 @@
+{
+  "seed": 42,
+  "train_micro_batch_size": 4,
+  "validation_batch_size": 8,
+  "gradient_accumulation_steps": 8,
+  "bucket_size_multiplier": 32,
+  "pad_to_multiple_of": 8,
+  "pad_token_id": 0
+}

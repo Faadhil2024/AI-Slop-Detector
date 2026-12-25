@@ -1,0 +1,145 @@
+{
+  "conditions": {
+    "mixed": {
+      "allocated_slot_reduction_fraction": 0.18060582968184413,
+      "bucketed": {
+        "allocated_token_slots": 412896,
+        "max_padded_length": 128,
+        "micro_batches": 1000,
+        "padding_tokens": 12801,
+        "records": 4000,
+        "schedule_sha256": "34c0e038c9b6f863feae1d64133ea255d88f3cf45d2c85f7e08e1639fdfc6e44",
+        "token_slot_utilization": 0.9689970355731226,
+        "unmasked_token_count": 400095
+      },
+      "lineage": {
+        "cohort_manifest_sha256": "73d77647ca34a3e30746927d5db196499d152ced7908eb71e691ab1993ca6d67",
+        "input_representation": "shared_wordpiece_prefix_v1",
+        "pair_index_sha256": "49d695f91ffb9da821c352ae9a0d2a33b83c5f49692fd3c7c304f6bfe60879f4",
+        "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+        "window_config": {
+          "cls_id": 101,
+          "max_length": 128,
+          "model_id": "distilbert/distilbert-base-uncased",
+          "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+          "sep_id": 102,
+          "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+          "vocab_size": 30522
+        },
+        "window_train_sha256": "522ba77a0de097b74efb0a7bcab7bf27f540c84e7b09279c459486e92d02a5af",
+        "window_validation_sha256": "c7b7d4c83b475b9c3f9b9b9488b398fc776e71f7f697046f58d3b5ec2446941a"
+      },
+      "max_samples_per_optimizer_step": 32,
+      "min_samples_per_optimizer_step": 32,
+      "next_epoch_schedule_sha256": "61d0b5a4eee447b533a4d6c96a34b2f2a3e4802db1e0fa353f85bc21361eb7c7",
+      "optimizer_steps_per_epoch_planned": 125,
+      "padding_token_reduction_fraction": 0.8766869924573014,
+      "unbucketed": {
+        "allocated_token_slots": 503904,
+        "max_padded_length": 128,
+        "micro_batches": 1000,
+        "padding_tokens": 103809,
+        "records": 4000,
+        "schedule_sha256": "af829e2b8024d3a0d617d7049f069ba0366b6061b91d448c84722c11d4313a2a",
+        "token_slot_utilization": 0.7939905220041913,
+        "unmasked_token_count": 400095
+      }
+    },
+    "wiki_only": {
+      "allocated_slot_reduction_fraction": 0.22721932114882504,
+      "bucketed": {
+        "allocated_token_slots": 378848,
+        "max_padded_length": 128,
+        "micro_batches": 1000,
+        "padding_tokens": 14682,
+        "records": 4000,
+        "schedule_sha256": "b939fffad742322c3324949a0e2bf616c13c61e994e0c025967ee04a6d5b71ba",
+        "token_slot_utilization": 0.961245671087085,
+        "unmasked_token_count": 364166
+      },
+      "lineage": {
+        "cohort_manifest_sha256": "73d77647ca34a3e30746927d5db196499d152ced7908eb71e691ab1993ca6d67",
+        "input_representation": "shared_wordpiece_prefix_v1",
+        "pair_index_sha256": "c078eff85f6681b194222697c7f36ec6f5e08f2845383bd9a9f42d98d6f2c9fc",
+        "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+        "window_config": {
+          "cls_id": 101,
+          "max_length": 128,
+          "model_id": "distilbert/distilbert-base-uncased",
+          "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+          "sep_id": 102,
+          "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+          "vocab_size": 30522
+        },
+        "window_train_sha256": "522ba77a0de097b74efb0a7bcab7bf27f540c84e7b09279c459486e92d02a5af",
+        "window_validation_sha256": "c7b7d4c83b475b9c3f9b9b9488b398fc776e71f7f697046f58d3b5ec2446941a"
+      },
+      "max_samples_per_optimizer_step": 32,
+      "min_samples_per_optimizer_step": 32,
+      "next_epoch_schedule_sha256": "650fefdfaa444bac9e6076e3cd570b1263d827af251367672cb00cf62d07e73f",
+      "optimizer_steps_per_epoch_planned": 125,
+      "padding_token_reduction_fraction": 0.8835445849263132,
+      "unbucketed": {
+        "allocated_token_slots": 490240,
+        "max_padded_length": 128,
+        "micro_batches": 1000,
+        "padding_tokens": 126074,
+        "records": 4000,
+        "schedule_sha256": "6034edfad3f7edd4e286d663b9919bce62d16715f661d563755042ff14e0ec15",
+        "token_slot_utilization": 0.7428320822454308,
+        "unmasked_token_count": 364166
+      }
+    }
+  },
+  "config": {
+    "bucket_size_multiplier": 32,
+    "gradient_accumulation_steps": 8,
+    "pad_to_multiple_of": 8,
+    "pad_token_id": 0,
+    "seed": 42,
+    "train_micro_batch_size": 4,
+    "validation_batch_size": 8
+  },
+  "cpu_repeat_verification": {
+    "checks": {
+      "conditions": true,
+      "config": true,
+      "validation": true,
+      "validation_sha256": true
+    },
+    "note": "Configuration, train/validation schedule checksums and all batch statistics matched the CUDA-environment audit.",
+    "torch_version": "2.6.0+cpu"
+  },
+  "cuda_probe": {
+    "autocast_output_dtype": "torch.float16",
+    "batch_shape": [
+      4,
+      128
+    ],
+    "cpu_gpu_tensor_agreement": true,
+    "cuda_runtime": "12.4",
+    "device": "NVIDIA GeForce RTX 2050",
+    "finite_nonzero_backward_gradients": true,
+    "free_gpu_mib_before_probe": 3305.7000007629395,
+    "probe_peak_allocated_mib": 16.26318359375,
+    "probe_peak_reserved_mib": 22.0,
+    "scope": "Only batch transfer and synthetic FP16 matrix backward; no pretrained model loaded.",
+    "torch_version": "2.6.0+cu124",
+    "total_gpu_mib": 4095.5
+  },
+  "note": "Audited data batches and planned accumulation schedule only. No DistilBERT weights, training, validation scores or final test were accessed.",
+  "python_version": "3.12.9",
+  "schema_version": 1,
+  "torch_version": "2.6.0+cu124",
+  "validation": {
+    "allocated_token_slots": 316432,
+    "max_padded_length": 128,
+    "micro_batches": 316,
+    "padding_tokens": 68043,
+    "records": 2526,
+    "schedule_sha256": "5ff4a30372c2c497abe2285256d9148568f29d87f4e9026b0ab38e17bfebfedc",
+    "token_slot_utilization": 0.7849680184052182,
+    "unmasked_token_count": 248389
+  },
+  "validation_sha256": "c7b7d4c83b475b9c3f9b9b9488b398fc776e71f7f697046f58d3b5ec2446941a"
+}
