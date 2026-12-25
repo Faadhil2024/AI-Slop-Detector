@@ -1,0 +1,143 @@
+{
+  "adapter_bytes": 2962192,
+  "adapter_sha256": "44d8ef6074a65a6aa3650a361ed2fa1ef17775a2f0078e6bf363973b6ecd1531",
+  "batch_config": {
+    "bucket_size_multiplier": 32,
+    "gradient_accumulation_steps": 8,
+    "pad_to_multiple_of": 8,
+    "pad_token_id": 0,
+    "seed": 42,
+    "train_micro_batch_size": 4,
+    "validation_batch_size": 8
+  },
+  "checkpoint": {
+    "config_sha256": "69c94b0222d5d1f4b0ad027ca7416cdafb98378cbbb8305d0bf47c9365c60c83",
+    "model_id": "distilbert/distilbert-base-uncased",
+    "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+    "weights_bytes": 267954768,
+    "weights_sha256": "5e3f1108e3cb34ee048634875d8482665b65ac713291a7e32396fb18f6ff0063"
+  },
+  "checkpoint_loading": {
+    "discarded_masked_language_model_parameters": [
+      "vocab_layer_norm.bias",
+      "vocab_layer_norm.weight",
+      "vocab_projector.bias",
+      "vocab_transform.bias",
+      "vocab_transform.weight"
+    ],
+    "new_classification_parameters": [
+      "classifier.bias",
+      "classifier.weight",
+      "pre_classifier.bias",
+      "pre_classifier.weight"
+    ]
+  },
+  "condition": "mixed",
+  "config": {
+    "calibration_bins": 10,
+    "checkpoint": {
+      "architecture": {
+        "dim": 768,
+        "hidden_dim": 3072,
+        "max_position_embeddings": 512,
+        "model_type": "distilbert",
+        "n_heads": 12,
+        "n_layers": 6,
+        "pad_token_id": 0,
+        "vocab_size": 30522
+      },
+      "config_sha256": "69c94b0222d5d1f4b0ad027ca7416cdafb98378cbbb8305d0bf47c9365c60c83",
+      "model_id": "distilbert/distilbert-base-uncased",
+      "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+      "weights_sha256": "5e3f1108e3cb34ee048634875d8482665b65ac713291a7e32396fb18f6ff0063"
+    },
+    "cpu_threads": 4,
+    "cuda_initial_loss_scale": 1024.0,
+    "epochs": 3,
+    "validation_threshold": 0.5,
+    "warmup_ratio": 0.1
+  },
+  "device": "cpu",
+  "environment": {
+    "accelerate": "1.10.1",
+    "numpy": "2.2.6",
+    "peft": "0.17.1",
+    "safetensors": "0.6.2",
+    "scikit-learn": "1.7.2",
+    "torch": "2.6.0+cpu",
+    "transformers": "4.56.2"
+  },
+  "experiment": "E4",
+  "gpu_peak_training_memory": null,
+  "lineage": {
+    "cohort_manifest_sha256": "73d77647ca34a3e30746927d5db196499d152ced7908eb71e691ab1993ca6d67",
+    "input_representation": "shared_wordpiece_prefix_v1",
+    "pair_index_sha256": "49d695f91ffb9da821c352ae9a0d2a33b83c5f49692fd3c7c304f6bfe60879f4",
+    "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+    "window_config": {
+      "cls_id": 101,
+      "max_length": 128,
+      "model_id": "distilbert/distilbert-base-uncased",
+      "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+      "sep_id": 102,
+      "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+      "vocab_size": 30522
+    },
+    "window_train_sha256": "522ba77a0de097b74efb0a7bcab7bf27f540c84e7b09279c459486e92d02a5af",
+    "window_validation_sha256": "c7b7d4c83b475b9c3f9b9b9488b398fc776e71f7f697046f58d3b5ec2446941a"
+  },
+  "lora_config": {
+    "alpha": 16,
+    "dropout": 0.05,
+    "learning_rate": 0.0002,
+    "max_grad_norm": 1.0,
+    "modules_to_save": [
+      "pre_classifier",
+      "classifier"
+    ],
+    "rank": 8,
+    "seed": 42,
+    "target_modules": [
+      "q_lin",
+      "v_lin"
+    ],
+    "weight_decay": 0.01
+  },
+  "model": "pretrained_distilbert_lora",
+  "note": "Real pretrained checkpoint smoke run only. Four training and four validation examples cannot estimate detector performance. No quality scores or final test results are reported.",
+  "optimizer_steps": 1,
+  "portable_adapter_reference": {
+    "model_id": "distilbert/distilbert-base-uncased",
+    "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be"
+  },
+  "process_memory": {
+    "peak_working_set_mib": 804.38671875,
+    "scope": "whole Python process lifetime, including imports and data loading"
+  },
+  "reload_checked_records": 4,
+  "reload_max_logit_delta": 0.0,
+  "repeat_checks": {
+    "adapter_sha256": true,
+    "trainable_parameter_counts": true,
+    "validation_metrics": true,
+    "validation_predictions_sha256": true
+  },
+  "schema_version": 1,
+  "smoke_pairs": 2,
+  "trainable_parameter_counts": {
+    "classification_head_parameters": 592130,
+    "frozen_parameters": 66955010,
+    "lora_parameters": 147456,
+    "total_parameters": 67694596,
+    "trainable_parameter_fraction": 0.010925332946813067,
+    "trainable_parameters": 739586
+  },
+  "training_labels": {
+    "0": 2,
+    "1": 2
+  },
+  "training_records": 4,
+  "training_seconds": 1.0323124999995343,
+  "validation_records": 4,
+  "validation_seconds": 0.4513544000001275
+}

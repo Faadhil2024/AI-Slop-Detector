@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. Two classical baselines trained with validation-only results. Transformer batching, a CUDA FP16 probe and a tiny LoRA architecture smoke test passed; pretrained fine-tuning, calibration and locked final evaluation are pending. There are no production-ready claims.
+**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. Two classical baselines trained with validation-only results. Pretrained DistilBERT loading and a small real-data CPU LoRA fine-tuning smoke run passed; full transformer experiments, calibration and locked final evaluation are pending. There are no production-ready claims.
 
 ## Research question
 
@@ -190,6 +190,31 @@ The requirements pin the Transformers, PEFT, Accelerate and safetensors stack se
 The [LoRA configuration](configs/lora.json) applies rank-8 adapters to the DistilBERT query/value projections, with scaling alpha 16 and dropout 0.05. The pretrained encoder will be frozen while both classification head layers (`pre_classifier` and `classifier`) remain trainable and are included in adapter saves. The smoke component initializes a deliberately tiny random DistilBERT, takes exactly one optimizer step using audited training inputs, verifies that frozen parameters did not change, saves only a safetensors adapter and reloads it into the identical seeded base. No real pretrained checkpoint is downloaded by this check.
 
 The [smoke report](reports/transformer/lora_smoke.json) records 32 examples in one optimizer step, 3,170 trainable parameters in the tiny test architecture and a 14,200-byte adapter. Reloaded logits agreed exactly. These numbers validate the LoRA setup and serialization, not the parameter count or model quality of the future full-size detector.
+
+## Pretrained DistilBERT experiments
+
+Download the two required files from the same pinned revision used by the tokenizer. They remain local under the Git-ignored `artifacts/` directory, with both SHA-256 checksums verified by the loader. Resumable transfers avoid fetching other checkpoint formats or duplicating weights in a model cache.
+
+```powershell
+New-Item -ItemType Directory -Force artifacts\distilbert-base | Out-Null
+$base = 'https://huggingface.co/distilbert/distilbert-base-uncased/resolve/12040accade4e8a0f71eabdb258fecc2e7e948be'
+curl.exe -fL --retry 5 --retry-delay 5 -C - -o artifacts\distilbert-base\config.json "$base/config.json"
+curl.exe -fL --retry 5 --retry-delay 5 -C - -o artifacts\distilbert-base\model.safetensors "$base/model.safetensors"
+.\.venv-transformer\Scripts\python.exe -m scripts.train_distilbert --condition mixed --device cpu --smoke-pairs 2
+```
+
+The [training configuration](configs/transformer_training.json) specifies the pinned checkpoint, three full-run epochs, a linear learning-rate schedule with 10% warmup, and predefined best-epoch selection by validation AUROC (earliest epoch wins ties). The loader requires all encoder parameters to load and accepts newly initialized binary classification layers and discarded masked-language-model heads only. Training uses the matched cohorts, AdamW on only trainable LoRA/head parameters, exact sample-weighted gradient accumulation, and FP16 autocast with a gradient scaler on CUDA. CPU fallback uses FP32. Validation uses ordered, FP32 logits for consistent probability diagnostics.
+
+Once the smoke test passes and the selected runtime is ready, the two full conditions can be run independently:
+
+```powershell
+.\.venv-transformer\Scripts\python.exe -m scripts.train_distilbert --condition wiki_only --device cuda
+.\.venv-transformer\Scripts\python.exe -m scripts.train_distilbert --condition mixed --device cuda
+```
+
+Use `--device cpu` explicitly if CUDA is unavailable; full CPU training may take considerably longer. Smoke results are not comparable to the full baseline results. The best checkpoint contains just the adapter and classification layers, plus local validation predictions and an aggregate report. The trainer reloads the adapter into the same base and verifies a validation-batch logit round trip. Outputs are stored below `artifacts/transformer/runs/`; an existing run directory is never silently overwritten. Specify a new `--output-dir` to repeat a run. Calibration, threshold-selection and final test records are not opened.
+
+The [pretrained smoke report](reports/transformer/pretrained_smoke.json) verifies loading the official 267,954,768-byte checkpoint, one CPU optimizer step on four real training examples, and exact adapter reload agreement on four validation examples. The full-size wrapped model has 67,694,596 parameters, of which 739,586 (1.09%) are trainable, including both classification head layers. The serialized adapter is 2,962,192 bytes. The report intentionally omits accuracy and other quality scores for this extremely small smoke sample. Full E2 and E4 results have not been measured yet.
 
 ## Reproducibility and responsible use
 

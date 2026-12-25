@@ -1,0 +1,24 @@
+{
+  "checkpoint": {
+    "model_id": "distilbert/distilbert-base-uncased",
+    "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+    "config_sha256": "69c94b0222d5d1f4b0ad027ca7416cdafb98378cbbb8305d0bf47c9365c60c83",
+    "weights_sha256": "5e3f1108e3cb34ee048634875d8482665b65ac713291a7e32396fb18f6ff0063",
+    "architecture": {
+      "model_type": "distilbert",
+      "vocab_size": 30522,
+      "max_position_embeddings": 512,
+      "n_layers": 6,
+      "n_heads": 12,
+      "dim": 768,
+      "hidden_dim": 3072,
+      "pad_token_id": 0
+    }
+  },
+  "epochs": 3,
+  "warmup_ratio": 0.1,
+  "cpu_threads": 4,
+  "cuda_initial_loss_scale": 1024.0,
+  "validation_threshold": 0.5,
+  "calibration_bins": 10
+}
