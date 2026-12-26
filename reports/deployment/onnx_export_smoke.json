@@ -1,0 +1,82 @@
+{
+  "batch_shapes": {
+    "long_single": [
+      1,
+      12
+    ],
+    "short_single": [
+      1,
+      4
+    ],
+    "trace_batch": [
+      2,
+      8
+    ]
+  },
+  "merge_parity": {
+    "long_single": {
+      "binary_prediction_matches": 1,
+      "max_calibrated_probability_delta": 2.615178074094615e-10,
+      "max_logit_delta": 1.3969838619232178e-09,
+      "max_margin_delta": 1.3969838619232178e-09,
+      "max_raw_probability_delta": 3.491826272572496e-10,
+      "records": 1,
+      "selective_decision_matches": 1
+    },
+    "short_single": {
+      "binary_prediction_matches": 1,
+      "max_calibrated_probability_delta": 0.0,
+      "max_logit_delta": 0.0,
+      "max_margin_delta": 0.0,
+      "max_raw_probability_delta": 0.0,
+      "records": 1,
+      "selective_decision_matches": 1
+    },
+    "trace_batch": {
+      "binary_prediction_matches": 2,
+      "max_calibrated_probability_delta": 1.7434664822957302e-10,
+      "max_logit_delta": 1.862645149230957e-09,
+      "max_margin_delta": 9.313225746154785e-10,
+      "max_raw_probability_delta": 2.3278773353396787e-10,
+      "records": 2,
+      "selective_decision_matches": 2
+    }
+  },
+  "model": "synthetic_tiny_distilbert_with_nonzero_lora",
+  "note": "Synthetic export/inference correctness only. Not a real trained E4 export or detector quality result.",
+  "onnx_bytes": 135154,
+  "onnx_parity": {
+    "long_single": {
+      "binary_prediction_matches": 1,
+      "max_calibrated_probability_delta": 7.845534222283845e-10,
+      "max_logit_delta": 2.3283064365386963e-09,
+      "max_margin_delta": 4.190951585769653e-09,
+      "max_raw_probability_delta": 1.0475481038163537e-09,
+      "records": 1,
+      "selective_decision_matches": 1
+    },
+    "short_single": {
+      "binary_prediction_matches": 1,
+      "max_calibrated_probability_delta": 4.358663430181764e-10,
+      "max_logit_delta": 1.862645149230957e-09,
+      "max_margin_delta": 2.3283064365386963e-09,
+      "max_raw_probability_delta": 5.819691395458904e-10,
+      "records": 1,
+      "selective_decision_matches": 1
+    },
+    "trace_batch": {
+      "binary_prediction_matches": 2,
+      "max_calibrated_probability_delta": 1.1332434990407592e-09,
+      "max_logit_delta": 3.725290298461914e-09,
+      "max_margin_delta": 6.05359673500061e-09,
+      "max_raw_probability_delta": 1.5131251251965239e-09,
+      "records": 2,
+      "selective_decision_matches": 2
+    }
+  },
+  "process_memory": {
+    "peak_working_set_mib": 419.11328125,
+    "scope": "whole Python process lifetime, including imports and data loading"
+  },
+  "schema_version": 1
+}

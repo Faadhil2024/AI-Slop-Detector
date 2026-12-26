@@ -351,6 +351,23 @@ Mixed-domain training improved pooled AUROC within both architectures. E4 had th
 
 All 43,948 ordered prediction rows were checked against the same test membership, the saved model and frozen calibration identities, and the prediction checksums. Every pooled, panel, domain and generator metric and every group-bootstrap interval was reproduced from saved predictions; no model retraining was needed. Aggregate reports are committed; raw predictions and text remain local.
 
+## Portable ONNX inference bundle
+
+E4 was preselected for the transformer deployment comparison. Export merges the trained LoRA weights and the two saved classification layers into the pinned FP32 base encoder, checks the merged logits against the original adapter model, and exports one ONNX graph (opset 17) with dynamic batch and sequence dimensions. No training or quantization is performed. Inputs are `input_ids` and `attention_mask` (int64); output is `[batch, 2]` logits, ordered human then generated. Decisions use the unchanged calibrated sigmoid and strict raw-margin cutoffs from the frozen report.
+
+```powershell
+# If ONNX packages are missing, install only after checking available storage.
+# .\.venv-transformer\Scripts\python.exe -m pip install --no-cache-dir --only-binary=:all: -r requirements-export.txt
+.\.venv-transformer\Scripts\python.exe -m scripts.check_onnx_export
+.\.venv-transformer\Scripts\python.exe -m scripts.export_onnx
+```
+
+The tiny smoke test uses nonzero synthetic LoRA updates, checks the dynamic graph with different sequence widths and batch sizes, and requires logit, probability and decision parity. It does not validate the real E4 checkpoint. The full exporter requires at least 2 GiB free disk and 3 GiB available RAM, a conservative local safeguard for the uncompressed graph and transient export allocations. It refuses to overwrite an existing output directory; close unused applications or free storage if the guard fails, and use `--output-dir` for a separate attempt if a previous export was interrupted. The default output is `artifacts/deployment/E4/`.
+
+The [export configuration](configs/onnx_export.json) specifies ONNX Runtime CPU execution, four intra-op threads, one inter-op thread and graph optimization enabled. The real exporter verifies the frozen and evaluated model identity before accessing only validation and original synthetic inputs. It checks the merged model and ONNX Runtime logits, calibrated probabilities and exact decision agreement across short, long and mixed-width batches. The bundle contains the graph, the identical pinned tokenizer, portable model/threshold metadata and original synthetic parity cases for the later Rust runtime. A successful export report is required before native deployment benchmarks; no final test data is read or scored by this component.
+
+The [verified tiny export report](reports/deployment/onnx_export_smoke.json) records a 135,154-byte ONNX graph, three dynamic input shapes (2×8, 1×4 and 1×12), a maximum absolute ONNX-vs-adapter logit difference of 3.73e-9 and exact decision agreement. All five targeted export tests passed. ONNX 1.23.0 and ONNX Runtime 1.20.1 were already installed; no dependencies were added to the local environment. The actual E4 artifact identity and eight pinned-tokenizer synthetic fixtures passed preflight, but the full export was not attempted because the laptop had only 0.98 GiB available RAM. The resource guard must pass before running the full export.
+
 ## Reproducibility and responsible use
 
 This is a research detector, not a tool for establishing authorship or proving academic misconduct. A model score reflects statistical similarity to training data and can be wrong, particularly on unfamiliar writing styles. Ambiguous predictions will support abstention.

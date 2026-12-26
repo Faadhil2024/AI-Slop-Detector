@@ -1,0 +1,16 @@
+{
+  "experiment": "E4",
+  "opset": 17,
+  "precision": "float32",
+  "runtime": {
+    "provider": "CPUExecutionProvider",
+    "intra_op_threads": 4,
+    "inter_op_threads": 1,
+    "execution_mode": "sequential",
+    "graph_optimization": "all"
+  },
+  "max_logit_delta": 0.0001,
+  "max_probability_delta": 0.00002,
+  "minimum_free_disk_gib": 2.0,
+  "minimum_available_ram_gib": 3.0
+}
