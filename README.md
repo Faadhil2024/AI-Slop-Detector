@@ -315,6 +315,25 @@ These high conditional accuracies apply to only 22–30% of the threshold window
 
 All 81 unit/integration tests passed after this component. Independently recomputed decision counts and error budgets agreed, and repeating calibration with `--output artifacts/calibration/repeat/operating_points.json` reproduced the exact report SHA-256 `bd4bbcbf17656667edc9da89f82b58e90a9a38d13db85ed33ba37cfaa2142079` on the recorded environment.
 
+## Locked final evaluation
+
+Only run this step once the four trained artifacts, calibration coefficients and operating points are frozen. The `--confirm-final` flag explicitly authorizes opening the final test; the script otherwise exits before accessing it.
+
+```powershell
+foreach ($experiment in @('E1', 'E3', 'E2', 'E4')) {
+    .\.venv-transformer\Scripts\python.exe -m scripts.evaluate_final --experiment $experiment --confirm-final
+    if ($LASTEXITCODE -ne 0) { break }
+}
+```
+
+Every experiment scores the same 10,987 test windows once, preserving their order and checking the original split audit, window checksum, held-out metadata, model identity and calibration report. It reports uncalibrated and calibrated metrics at probability 0.5, the **realized** FPR and recall using the already frozen low-FPR cutoff, and coverage, class-specific errors and accuracy on non-abstained windows. There is no fitting or threshold adjustment. The pooled result includes each window once; the four shift panels reuse human samples only when comparing seen and unseen generators within the same domain-status category. Per-domain reports include human false positives; generator and generator-family reports are positive-only (recall and abstention, not an undefined generator-specific FPR).
+
+The [evaluation configuration](configs/final_evaluation.json) predefines 500 group-bootstrap resamples with seed 42 and 95% percentile intervals for pooled and shift-panel AUROC, calibrated F1, frozen FPR, frozen recall, selective coverage and conditional accuracy. Resampling whole leakage groups preserves related human and generated variants, rather than treating each window as independent. These intervals are conditional on the fixed models and operating points; they do not quantify retraining variability. No group-bootstrap or threshold-set estimate guarantees performance on new distributions. The dataset does not contain verified non-native-English writer labels, so language-background-specific false-positive claims cannot be made from this test.
+
+The output under `artifacts/final_evaluation/E*` contains local predictions (IDs, true labels and scores only) and aggregate test reports, with checksums binding the predictions to the frozen protocol. An existing output directory is never overwritten. A separate rerun requires a new `--output-dir` and must not modify the protocol after viewing the primary results. The scoring time covers model inference on precomputed windows, not end-to-end tokenization or comparable Python/Rust deployment latency; those measurements are a separate component. GPU memory is not applicable to the explicit CPU evaluation.
+
+The evaluator passed six targeted tests (including a synthetic end-to-end report, grouped-bootstrap reproducibility, panel membership and confirmation/identity guards) and the complete 87-test suite. A separate preflight verified all four real frozen artifact identities and the recorded source split audit without reading the test windows. These are implementation checks, not final evaluation results.
+
 ## Reproducibility and responsible use
 
 This is a research detector, not a tool for establishing authorship or proving academic misconduct. A model score reflects statistical similarity to training data and can be wrong, particularly on unfamiliar writing styles. Ambiguous predictions will support abstention.
