@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Dataset preparation, grouped experimental splits, shared input-window audit and matched training cohorts verified. All four primary training experiments have full validation-only results. Calibration, operating-point selection and locked final evaluation are pending. There are no production-ready claims.
+**Status:** Dataset preparation, grouped experimental splits, shared input-window audit, matched training cohorts and all four training experiments verified. Calibration and operating-point selection are complete on dedicated development partitions. The locked final evaluation is pending. There are no production-ready claims.
 
 ## Research question
 
@@ -277,7 +277,43 @@ The scorer verifies the recorded training report, artifact hashes, shared-window
 
 Full runs use all 2,564 calibration windows and 5,081 threshold-selection windows, in their original order. Only these partitions and the validation replay are allowed; the test file cannot be opened by this scorer. Each run writes checksummed score files and a report under `artifacts/development_scores/{smoke,full}/E*`. Prediction rows remain local and ignored. Existing output directories are not overwritten; use `--output-dir` for a separate repeat. Smoke scores are readiness checks, not calibration data or model-quality results.
 
-The [verified scoring smoke report](reports/calibration/development_scoring_smoke.json) records 128 development scores across the four real saved models and 32 validation replay predictions. Both baselines reproduced their saved probabilities exactly; both adapters reproduced their original logit margins exactly, with probability differences below 1e-7 due to floating-point sigmoid/softmax calculations. All four targeted tests passed, including rejection of test-partition access, manifest changes and held-out development examples. Full scoring is the next step; no calibrators have been fitted yet.
+The [verified scoring smoke report](reports/calibration/development_scoring_smoke.json) records 128 development scores across the four real saved models and 32 validation replay predictions. Both baselines reproduced their saved probabilities exactly; both adapters reproduced their original logit margins exactly, with probability differences below 1e-7 due to floating-point sigmoid/softmax calculations. All four targeted tests passed, including rejection of test-partition access, manifest changes and held-out development examples. Full scoring subsequently completed: all 30,580 predictions, input hashes, score hashes, ordered IDs and labels were verified. The four model-specific score reports are embedded in the frozen operating-point report below.
+
+## Calibration and selective decisions
+
+```powershell
+.\.venv-transformer\Scripts\python.exe -m scripts.calibrate
+.\.venv-transformer\Scripts\python.exe -m unittest discover -s tests -p 'test_calibrate.py' -v
+```
+
+[Calibration configuration](configs/calibration.json) and [frozen operating-point report](reports/calibration/operating_points.json). Each calibrator fits `sigmoid(slope * margin + intercept)` with a positive slope by minimizing binary negative log-likelihood over the 2,564 calibration windows only. A positive slope preserves the ranking before rounding; calibration cannot improve ranking by itself. Probability diagnostics on the separate 5,081 threshold-selection windows evaluate calibration transfer. The fitting-set diagnostics are also included, labeled separately.
+
+The binary operating point uses the strict margin rule `margin > cutoff`. Sort the 2,267 human threshold margins and place the cutoff at the first disallowed score: at most `floor(0.01 * 2267) = 22` human windows can be flagged. Ties at the cutoff are not flagged. This is an empirical **window-level** target, not a guarantee on independent human groups or shifted test data. The threshold report also counts independent human groups with at least one false-positive window. No final test outcomes were used.
+
+| Threshold-set metric | E1 | E2 | E3 | E4 |
+| --- | ---: | ---: | ---: | ---: |
+| Recall at selected 1% FPR target | 36.64% | 37.10% | 41.76% | 34.90% |
+| Realized human-window FPR | 0.97% | 0.97% | 0.97% | 0.97% |
+| Human-group any-FP rate | 1.69% | 1.62% | 1.69% | 1.62% |
+| Raw ECE | 0.0835 | 0.1133 | 0.1007 | 0.0775 |
+| Calibrated ECE | 0.0541 | 0.0919 | 0.0365 | 0.0344 |
+| Raw Brier score | 0.1630 | 0.1600 | 0.1537 | 0.1426 |
+| Calibrated Brier score | 0.1561 | 0.1532 | 0.1420 | 0.1326 |
+
+E3 has the strongest detection rate at this specific low-FPR operating point; E4 had the strongest aggregate validation AUROC and has the lowest calibrated Brier score and ECE on the threshold partition. Overall AUROC and low-FPR recall capture different aspects of performance. E4 remains the planned transformer for the native inference engineering comparison, not a claim of best low-FPR detection.
+
+For selective prediction, the upper cutoff is constrained by the same 1% human-window false-positive target; the lower cutoff is constrained by a separate 1% false-human target on generated windows (at most 28 of 2,814). Both bounds are additionally constrained to their respective sides of calibrated probability 0.5. Use the strict raw-margin cutoffs recorded in the report, not rounded display probabilities: predict human below the lower cutoff, generated above the upper cutoff, and uncertain in between (including equality). The reported probability is a calibrated development-distribution score, not a probability of actual authorship on arbitrary inputs.
+
+| Selective threshold-set metric | E1 | E2 | E3 | E4 |
+| --- | ---: | ---: | ---: | ---: |
+| Coverage | 21.91% | 21.94% | 30.35% | 27.10% |
+| Accuracy among non-abstained windows | 95.51% | 95.52% | 96.76% | 96.37% |
+| Human false-generated errors | 22 | 22 | 22 | 22 |
+| Generated false-human errors | 28 | 28 | 28 | 28 |
+
+These high conditional accuracies apply to only 22–30% of the threshold windows; the rest abstain. They must not be presented as overall model accuracy. The cutoffs were selected on this partition, and their realized test errors and coverage can differ. All four calibrators and cutoffs are fixed for the final test, including the 1% target and abstention rules. The test partition has not been opened by this component.
+
+All 81 unit/integration tests passed after this component. Independently recomputed decision counts and error budgets agreed, and repeating calibration with `--output artifacts/calibration/repeat/operating_points.json` reproduced the exact report SHA-256 `bd4bbcbf17656667edc9da89f82b58e90a9a38d13db85ed33ba37cfaa2142079` on the recorded environment.
 
 ## Reproducibility and responsible use
 

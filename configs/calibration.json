@@ -1,0 +1,7 @@
+{
+  "method": "monotone_platt_sigmoid",
+  "target_generated_false_positive_rate": 0.01,
+  "target_human_false_negative_rate": 0.01,
+  "calibration_bins": 10,
+  "minimum_positive_slope": 0.00000001
+}
