@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Dataset preparation, grouped experimental splits, shared input-window audit, matched training cohorts and all four training experiments verified. Calibration and operating-point selection are complete on dedicated development partitions. The locked final evaluation is pending. There are no production-ready claims.
+**Status:** Dataset preparation, leakage audit, all four training experiments, calibration, operating-point selection and locked final evaluation are complete and verified. Native Rust inference and comparable deployment benchmarks are pending. This is a research detector, not a production-ready authorship classifier.
 
 ## Research question
 
@@ -333,6 +333,23 @@ The [evaluation configuration](configs/final_evaluation.json) predefines 500 gro
 The output under `artifacts/final_evaluation/E*` contains local predictions (IDs, true labels and scores only) and aggregate test reports, with checksums binding the predictions to the frozen protocol. An existing output directory is never overwritten. A separate rerun requires a new `--output-dir` and must not modify the protocol after viewing the primary results. The scoring time covers model inference on precomputed windows, not end-to-end tokenization or comparable Python/Rust deployment latency; those measurements are a separate component. GPU memory is not applicable to the explicit CPU evaluation.
 
 The evaluator passed six targeted tests (including a synthetic end-to-end report, grouped-bootstrap reproducibility, panel membership and confirmation/identity guards) and the complete 87-test suite. A separate preflight verified all four real frozen artifact identities and the recorded source split audit without reading the test windows. These are implementation checks, not final evaluation results.
+
+### Measured final results
+
+All four models completed the locked CPU evaluation. [Detailed final analysis](reports/final/README.md) · [E1](reports/final/E1_test.json) · [E2](reports/final/E2_test.json) · [E3](reports/final/E3_test.json) · [E4](reports/final/E4_test.json).
+
+| Final test metric | E1 | E2 | E3 | E4 |
+| --- | ---: | ---: | ---: | ---: |
+| AUROC | 0.6429 | 0.6084 | 0.7095 | 0.7187 |
+| Calibrated F1 at 0.5 | 55.07% | 60.30% | 67.75% | 70.15% |
+| Recall at frozen low-FPR cutoff | 13.26% | 15.82% | 21.01% | 24.66% |
+| Realized human FPR at frozen cutoff | 0.70% | 0.60% | 1.30% | 1.21% |
+| Selective coverage | 10.51% | 12.11% | 20.50% | 29.01% |
+| Selective accuracy (covered only) | 92.99% | 94.67% | 86.55% | 80.39% |
+
+Mixed-domain training improved pooled AUROC within both architectures. E4 had the highest pooled AUROC and frozen-cutoff recall, but its clustered 95% AUROC interval (0.7077–0.7300) overlaps E3 (0.6990–0.7209). Its CIs and performance do not justify claims of statistically established superiority or a universal 1% false-positive rate. In the combined-shift panel, E4 detected only 17.72% of generated windows and flagged 2.67% of human windows. On recipes specifically, the frozen cutoff detected none of 2,250 generated windows, even though AUROC was 0.7877. These findings show why ranking, calibrated scores and deployment thresholds must be evaluated separately. The frozen models and thresholds remain unchanged.
+
+All 43,948 ordered prediction rows were checked against the same test membership, the saved model and frozen calibration identities, and the prediction checksums. Every pooled, panel, domain and generator metric and every group-bootstrap interval was reproduced from saved predictions; no model retraining was needed. Aggregate reports are committed; raw predictions and text remain local.
 
 ## Reproducibility and responsible use
 
