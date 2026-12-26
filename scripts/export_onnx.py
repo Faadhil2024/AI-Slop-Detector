@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import gc
 import json
+import os
 import shutil
 import time
 from importlib.metadata import version
@@ -24,14 +25,54 @@ from scripts.score_development import (development_rows, frozen_artifact, load_f
 from scripts.train_baseline import peak_process_memory
 
 
-def require_resources(root: Path, config: dict) -> dict:
+def windows_commit_headroom_gib() -> float | None:
+    """Read the current Windows commit limit without changing the page file."""
+    if os.name != "nt":
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    class PerformanceInfo(ctypes.Structure):
+        _fields_ = ([('cb', wintypes.DWORD)] +
+                    [(name, ctypes.c_size_t) for name in ('CommitTotal', 'CommitLimit', 'CommitPeak', 'PhysicalTotal',
+                                                         'PhysicalAvailable', 'SystemCache', 'KernelTotal', 'KernelPaged',
+                                                         'KernelNonpaged', 'PageSize')] +
+                    [(name, wintypes.DWORD) for name in ('HandleCount', 'ProcessCount', 'ThreadCount')])
+
+    info = PerformanceInfo()
+    info.cb = ctypes.sizeof(info)
+    try:
+        query = ctypes.WinDLL("psapi", use_last_error=True).GetPerformanceInfo
+        query.argtypes = [ctypes.POINTER(PerformanceInfo), wintypes.DWORD]
+        query.restype = wintypes.BOOL
+        if not query(ctypes.byref(info), info.cb) or info.PageSize == 0 or info.CommitLimit < info.CommitTotal:
+            return None
+        return (info.CommitLimit - info.CommitTotal) * info.PageSize / 2**30
+    except (AttributeError, OSError):
+        return None
+
+
+def require_resources(root: Path, config: dict, allow_paging: bool = False) -> dict:
     free = shutil.disk_usage(root).free / 2**30
     available = psutil.virtual_memory().available / 2**30
-    if free < config["minimum_free_disk_gib"] or available < config["minimum_available_ram_gib"]:
+    if free >= config["minimum_free_disk_gib"] and available >= config["minimum_available_ram_gib"]:
+        return {"free_disk_gib": free, "available_ram_gib": available, "paging_fallback_used": False}
+    if not allow_paging:
         raise RuntimeError(f"Export resource guard: {free:.2f} GiB disk and {available:.2f} GiB RAM available; "
                            f"need at least {config['minimum_free_disk_gib']:.1f} GiB disk and "
-                           f"{config['minimum_available_ram_gib']:.1f} GiB RAM. Close unused apps or free storage, then retry.")
-    return {"free_disk_gib": free, "available_ram_gib": available}
+                           f"{config['minimum_available_ram_gib']:.1f} GiB RAM. Close unused apps or free storage, then retry. "
+                           "Windows users may explicitly opt into --allow-paging, which requires additional disk and commit headroom.")
+    limits = config["paging_fallback"]
+    headroom = windows_commit_headroom_gib()
+    if (headroom is None or headroom < limits["minimum_commit_headroom_gib"] or
+            free < limits["minimum_free_disk_gib"] or available < limits["minimum_available_ram_gib"]):
+        measured = "unavailable" if headroom is None else f"{headroom:.2f} GiB"
+        raise RuntimeError(f"Paging export guard: {free:.2f} GiB disk, {available:.2f} GiB RAM, {measured} commit headroom; "
+                           f"need {limits['minimum_free_disk_gib']:.1f} GiB disk, {limits['minimum_available_ram_gib']:.1f} GiB RAM "
+                           f"and {limits['minimum_commit_headroom_gib']:.1f} GiB verified Windows commit headroom. No export attempted.")
+    print("Paging fallback permitted; export may be slower and temporarily affect system responsiveness.", flush=True)
+    return {"free_disk_gib": free, "available_ram_gib": available, "paging_fallback_used": True,
+            "windows_commit_headroom_gib": headroom}
 
 
 def make_inputs(rows: list[dict], window: dict, batch: dict) -> dict[str, np.ndarray]:
@@ -150,12 +191,12 @@ def save_json(path: Path, value: dict) -> None:
         stream.write(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
-def run(root: Path, output: Path) -> dict:
+def run(root: Path, output: Path, allow_paging: bool = False) -> dict:
     config_path = root / "configs/onnx_export.json"
     config = read_json(config_path)
     if output.exists():
         raise FileExistsError(f"Export output already exists: {output}; use a new --output-dir")
-    resources = require_resources(root, config)
+    resources = require_resources(root, config, allow_paging)
     manifest = locked_window_manifest(root)
     freeze, freeze_hash = load_frozen_operating_points(root, manifest)
     experiment = config["experiment"]
@@ -233,8 +274,9 @@ def run(root: Path, output: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/deployment/E4"))
+    parser.add_argument("--allow-paging", action="store_true", help="Opt into slower, guarded Windows paging when physical RAM is constrained")
     args = parser.parse_args()
-    report = run(Path.cwd(), args.output_dir)
+    report = run(Path.cwd(), args.output_dir, args.allow_paging)
     print(json.dumps(report, indent=2))
     return 0
 

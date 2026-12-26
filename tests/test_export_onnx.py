@@ -27,6 +27,33 @@ class ExportTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "resource guard"):
                 require_resources(Path.cwd(), CONFIG)
 
+    def test_paging_fallback_requires_explicit_opt_in(self):
+        with (patch("scripts.export_onnx.shutil.disk_usage", return_value=SimpleNamespace(free=7 * 2**30)),
+              patch("scripts.export_onnx.psutil.virtual_memory", return_value=SimpleNamespace(available=2 * 2**30)),
+              patch("scripts.export_onnx.windows_commit_headroom_gib", return_value=8.) as query):
+            with self.assertRaisesRegex(RuntimeError, "resource guard"):
+                require_resources(Path.cwd(), CONFIG)
+            query.assert_not_called()
+            result = require_resources(Path.cwd(), CONFIG, allow_paging=True)
+            self.assertTrue(result["paging_fallback_used"])
+            self.assertEqual(result["windows_commit_headroom_gib"], 8.)
+
+    def test_paging_fallback_rejects_each_insufficient_resource(self):
+        for disk, ram, headroom in ((5, 2, 8.), (7, 1, 8.), (7, 2, 3.), (7, 2, None)):
+            with self.subTest(disk=disk, ram=ram, headroom=headroom):
+                with (patch("scripts.export_onnx.shutil.disk_usage", return_value=SimpleNamespace(free=disk * 2**30)),
+                      patch("scripts.export_onnx.psutil.virtual_memory", return_value=SimpleNamespace(available=ram * 2**30)),
+                      patch("scripts.export_onnx.windows_commit_headroom_gib", return_value=headroom)):
+                    with self.assertRaisesRegex(RuntimeError, "Paging export guard"):
+                        require_resources(Path.cwd(), CONFIG, allow_paging=True)
+
+    def test_normal_resources_do_not_query_paging(self):
+        with (patch("scripts.export_onnx.shutil.disk_usage", return_value=SimpleNamespace(free=3 * 2**30)),
+              patch("scripts.export_onnx.psutil.virtual_memory", return_value=SimpleNamespace(available=4 * 2**30)),
+              patch("scripts.export_onnx.windows_commit_headroom_gib") as query):
+            self.assertFalse(require_resources(Path.cwd(), CONFIG, allow_paging=True)["paging_fallback_used"])
+            query.assert_not_called()
+
     def test_existing_export_never_overwritten(self):
         with tempfile.TemporaryDirectory() as temp:
             with patch("scripts.export_onnx.require_resources") as guard:

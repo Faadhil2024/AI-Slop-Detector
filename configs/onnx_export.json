@@ -12,5 +12,10 @@
   "max_logit_delta": 0.0001,
   "max_probability_delta": 0.00002,
   "minimum_free_disk_gib": 2.0,
-  "minimum_available_ram_gib": 3.0
+  "minimum_available_ram_gib": 3.0,
+  "paging_fallback": {
+    "minimum_free_disk_gib": 6.0,
+    "minimum_available_ram_gib": 1.5,
+    "minimum_commit_headroom_gib": 4.0
+  }
 }

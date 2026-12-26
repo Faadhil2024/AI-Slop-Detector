@@ -362,7 +362,15 @@ E4 was preselected for the transformer deployment comparison. Export merges the 
 .\.venv-transformer\Scripts\python.exe -m scripts.export_onnx
 ```
 
-The tiny smoke test uses nonzero synthetic LoRA updates, checks the dynamic graph with different sequence widths and batch sizes, and requires logit, probability and decision parity. It does not validate the real E4 checkpoint. The full exporter requires at least 2 GiB free disk and 3 GiB available RAM, a conservative local safeguard for the uncompressed graph and transient export allocations. It refuses to overwrite an existing output directory; close unused applications or free storage if the guard fails, and use `--output-dir` for a separate attempt if a previous export was interrupted. The default output is `artifacts/deployment/E4/`.
+The tiny smoke test uses nonzero synthetic LoRA updates, checks the dynamic graph with different sequence widths and batch sizes, and requires logit, probability and decision parity. It does not validate the real E4 checkpoint. By default the full exporter requires at least 2 GiB free disk and 3 GiB available RAM, a conservative local safeguard for the uncompressed graph and transient export allocations. It refuses to overwrite an existing output directory; close unused applications or free storage if the guard fails, and use `--output-dir` for a separate attempt if a previous export was interrupted. The default output is `artifacts/deployment/E4/`.
+
+For a low-RAM Windows laptop, explicitly opt into `--allow-paging` only when willing to tolerate slower export and reduced system responsiveness. This keeps the original default guard intact and requires at least 6 GiB free disk, 1.5 GiB available physical RAM, and 4 GiB verified Windows commit headroom. It uses a read-only Windows performance query and does not change the page file, system settings or model. If the query fails or any resource limit is unmet, it refuses to export. These thresholds are conservative safeguards, not a guarantee that an export will succeed; the runtime report records whether the fallback was used.
+
+```powershell
+.\.venv-transformer\Scripts\python.exe -m scripts.export_onnx --allow-paging
+```
+
+All eight targeted export tests passed after adding this option. The actual Windows paging preflight passed with 6.80 GiB free disk, 1.90 GiB available RAM and 7.16 GiB commit headroom; this verified only the resource guard, not full-model export.
 
 The [export configuration](configs/onnx_export.json) specifies ONNX Runtime CPU execution, four intra-op threads, one inter-op thread and graph optimization enabled. The real exporter verifies the frozen and evaluated model identity before accessing only validation and original synthetic inputs. It checks the merged model and ONNX Runtime logits, calibrated probabilities and exact decision agreement across short, long and mixed-width batches. The bundle contains the graph, the identical pinned tokenizer, portable model/threshold metadata and original synthetic parity cases for the later Rust runtime. A successful export report is required before native deployment benchmarks; no final test data is read or scored by this component.
 
