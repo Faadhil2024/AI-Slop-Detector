@@ -2,7 +2,7 @@
 
 A research-oriented system for detecting model-generated English text under distribution shift. The project compares classical machine learning with parameter-efficient transformer fine-tuning and explores native, local inference in Rust.
 
-**Status:** Dataset preparation, leakage audit, all four training experiments, calibration, operating-point selection and locked final evaluation are complete and verified. Native Rust inference and comparable deployment benchmarks are pending. This is a research detector, not a production-ready authorship classifier.
+**Status:** Dataset preparation, leakage audit, all four training experiments, calibration, operating-point selection, locked final evaluation and E4 ONNX export are complete and verified. Native Rust inference and comparable deployment benchmarks are pending. This is a research detector, not a production-ready authorship classifier.
 
 ## Research question
 
@@ -374,7 +374,18 @@ All eight targeted export tests passed after adding this option. The actual Wind
 
 The [export configuration](configs/onnx_export.json) specifies ONNX Runtime CPU execution, four intra-op threads, one inter-op thread and graph optimization enabled. The real exporter verifies the frozen and evaluated model identity before accessing only validation and original synthetic inputs. It checks the merged model and ONNX Runtime logits, calibrated probabilities and exact decision agreement across short, long and mixed-width batches. The bundle contains the graph, the identical pinned tokenizer, portable model/threshold metadata and original synthetic parity cases for the later Rust runtime. A successful export report is required before native deployment benchmarks; no final test data is read or scored by this component.
 
-The [verified tiny export report](reports/deployment/onnx_export_smoke.json) records a 135,154-byte ONNX graph, three dynamic input shapes (2×8, 1×4 and 1×12), a maximum absolute ONNX-vs-adapter logit difference of 3.73e-9 and exact decision agreement. All five targeted export tests passed. ONNX 1.23.0 and ONNX Runtime 1.20.1 were already installed; no dependencies were added to the local environment. The actual E4 artifact identity and eight pinned-tokenizer synthetic fixtures passed preflight, but the full export was not attempted because the laptop had only 0.98 GiB available RAM. The resource guard must pass before running the full export.
+The [verified tiny export report](reports/deployment/onnx_export_smoke.json) records a 135,154-byte ONNX graph, three dynamic input shapes (2×8, 1×4 and 1×12), a maximum absolute ONNX-vs-adapter logit difference of 3.73e-9 and exact decision agreement. All five original targeted export tests passed. ONNX 1.23.0 and ONNX Runtime 1.20.1 were already installed; no dependencies were added to the local environment. The initial full export was gated on available RAM.
+
+### Measured E4 export results
+
+The [full verified E4 export report](reports/deployment/E4_export.json) records a successful FP32 export using the guarded Windows paging mode, with 2.43 GiB available RAM, 7.17 GiB free disk and 6.96 GiB commit headroom at startup. The graph is 267,945,375 bytes (255.53 MiB); export itself took 2.88 seconds, excluding model loading, merging and verification. Peak whole-process working set was 1,560.04 MiB.
+
+| Parity check (18 input rows across four batches) | Max absolute logit difference | Binary and selective decision agreement |
+| --- | ---: | ---: |
+| Original adapter vs merged PyTorch | 7.15e-7 | 18/18 |
+| Original adapter vs ONNX Runtime | 6.68e-6 | 18/18 |
+
+The maximum calibrated-probability difference between original adapter and ONNX Runtime was 2.01e-6. All bundle hashes and frozen identities were independently verified; a fresh ONNX session reproduced all eight synthetic fixture logits exactly, with the same token IDs, calibrated scores and decisions. These are numerical parity checks on the specified inputs, not proof of equivalence for every possible input, model accuracy measurements or a deployment speed benchmark. The actual graph and tokenizer remain local in `artifacts/deployment/E4/` for the later native inference comparison.
 
 ## Reproducibility and responsible use
 
